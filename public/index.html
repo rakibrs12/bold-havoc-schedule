@@ -1,0 +1,129 @@
+
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BOLD HAVOC Squad Schedule</title>
+<style>
+body{margin:0;background:#0b0b0e;color:white;font-family:Arial}
+header{background:#26090d;padding:22px;border-bottom:2px solid #e32636}
+main{max-width:700px;margin:auto;padding:16px}
+.card{background:#17171d;padding:16px;margin:14px 0;border-radius:12px}
+input,button{width:100%;padding:13px;margin:6px 0;box-sizing:border-box;border-radius:8px}
+input{background:#0e0e12;color:white;border:1px solid #444}
+button{background:#e32636;color:white;border:0;font-weight:bold}
+.hidden{display:none}
+.item{border:1px solid #444;padding:12px;margin:10px 0;border-radius:8px}
+</style>
+</head>
+<body>
+<header><h1>BOLD HAVOC</h1>FREE FIRE SQUAD SCHEDULE</header>
+<main>
+<div class="card" id="login">
+<h2>Squad Login</h2>
+<button id="loginBtn">Continue with Google</button>
+<p id="msg"></p>
+</div>
+<div id="app" class="hidden">
+<div class="card">
+<p id="email"></p>
+<button id="logout">Logout</button>
+</div>
+<div class="card hidden" id="admin">
+<h2>Add Tournament</h2>
+<input id="title" placeholder="Tournament Name">
+<input id="org" placeholder="Organization">
+<input id="date" type="date">
+<input id="time" type="time">
+<input id="room" placeholder="Room ID">
+<input id="pass" placeholder="Room Password">
+<button id="save">Save Tournament</button>
+</div>
+<div class="card">
+<h2>Upcoming Tournaments</h2>
+<div id="list">Loading...</div>
+</div>
+</div>
+</main>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import{getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFirestore,collection,addDoc,deleteDoc,doc,onSnapshot,query,orderBy}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyCw70Z3_K6f3Ny4Zs6XSmxo3uP7elOxvBY",
+authDomain:"bold-havoc-schedule.firebaseapp.com",
+projectId:"bold-havoc-schedule",
+storageBucket:"bold-havoc-schedule.firebasestorage.app",
+messagingSenderId:"628122828108",
+appId:"1:628122828108:web:74075737d1330d8b76e3e9"
+};
+
+const ADMIN="rakibhk528@gmail.com";
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let isAdmin=false;
+
+$("loginBtn").onclick=async()=>{
+try{await signInWithPopup(auth,new GoogleAuthProvider())}
+catch(e){$("msg").textContent=e.message}
+};
+$("logout").onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,user=>{
+$("login").classList.toggle("hidden",!!user);
+$("app").classList.toggle("hidden",!user);
+if(!user)return;
+isAdmin=user.email.toLowerCase()===ADMIN;
+$("email").textContent=user.email;
+$("admin").classList.toggle("hidden",!isAdmin);
+
+onSnapshot(query(collection(db,"tournaments"),orderBy("date","asc")),snap=>{
+$("list").innerHTML="";
+snap.forEach(d=>{
+const t=d.data();
+const el=document.createElement("div");
+el.className="item";
+const h=document.createElement("h3");
+h.textContent=t.title;
+const p=document.createElement("p");
+p.textContent=(t.org||"")+" • "+t.date+" • "+t.time;
+const r=document.createElement("p");
+r.textContent="Room ID: "+(t.room||"Not added")+" | Password: "+(t.pass||"Not added");
+el.append(h,p,r);
+if(isAdmin){
+const b=document.createElement("button");
+b.textContent="Delete";
+b.onclick=()=>deleteDoc(doc(db,"tournaments",d.id));
+el.append(b);
+}
+$("list").append(el);
+});
+if(snap.empty)$("list").textContent="No tournaments yet.";
+});
+});
+
+$("save").onclick=async()=>{
+if(!isAdmin)return;
+if(!$("title").value||!$("date").value||!$("time").value){
+alert("Name, date and time required");return;
+}
+try{
+await addDoc(collection(db,"tournaments"),{
+title:$("title").value,
+org:$("org").value,
+date:$("date").value,
+time:$("time").value,
+room:$("room").value,
+pass:$("pass").value
+});
+alert("Tournament saved!");
+["title","org","date","time","room","pass"].forEach(x=>$(x).value="");
+}catch(e){alert(e.message)}
+};
+</script>
+</body>
+</html>
