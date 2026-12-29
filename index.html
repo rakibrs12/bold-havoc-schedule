@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111111"><title>BOLD HAVOC | Schedule</title>
+<link rel="manifest" href="/manifest.json">
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#171717;--red:#e21b2d;--muted:#aaa;--line:#303030}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#17090b,#090909 45%);color:#fff;font:15px system-ui,Arial}
+header{padding:22px 18px;border-bottom:1px solid var(--line);background:#0b0b0bee;position:sticky;top:0;z-index:2}
+.brand{font-weight:900;letter-spacing:2px;font-size:22px}.brand span{color:var(--red)}.sub{color:var(--muted);font-size:12px;margin-top:4px}
+main{max-width:850px;margin:auto;padding:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 8px 30px #0005}
+h2{font-size:17px;margin:0 0 12px}input,textarea,button{font:inherit;border-radius:9px}input,textarea{width:100%;padding:12px;background:#0d0d0d;color:#fff;border:1px solid #444;margin:5px 0 10px}button{border:0;padding:11px 15px;background:var(--red);color:#fff;font-weight:700;cursor:pointer}button.secondary{background:#333}button.danger{background:#7b1722}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}.hidden{display:none!important}.muted{color:var(--muted)}.item{border:1px solid #383838;border-left:4px solid var(--red);border-radius:10px;padding:12px;margin:10px 0;background:#101010}.item h3{margin:0 0 6px;font-size:16px}.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:#3a151a;color:#ffb7bf;font-size:11px;margin:3px 4px 3px 0}.warning{color:#ffb7bf}.ok{color:#9be2ae}.small{font-size:12px}.right{float:right}.memberline{padding:8px;border-bottom:1px solid #333}
+</style>
+</head>
+<body>
+<header><div class="brand">BOLD <span>HAVOC</span></div><div class="sub">FREE FIRE • TOURNAMENT CONTROL CENTER</div></header>
+<main>
+<section id="login" class="panel"><h2>Welcome, Player</h2><p class="muted">Sign in with Google to view squad tournaments and receive reminders.</p><button id="loginBtn">Continue with Google</button><p id="loginError" class="warning small"></p></section>
+<section id="app" class="hidden">
+<div class="panel"><div class="row" style="align-items:center"><div><b id="userEmail"></b><div id="role" class="sub"></div></div><button class="secondary" id="notifyBtn">Enable reminders</button><button class="secondary" id="logoutBtn">Sign out</button></div><p id="notifyStatus" class="small muted">Allow notifications to receive match reminders on this device.</p></div>
+<section id="adminPanel" class="panel hidden">
+<h2 id="formTitle">Add Tournament</h2>
+<input id="tTitle" placeholder="Tournament name">
+<input id="tOrg" placeholder="Organization">
+<div class="row"><div><label class="small muted">Date</label><input id="tDate" type="date"></div><div><label class="small muted">Match time</label><input id="tTime" type="time"></div></div>
+<input id="tRoom" placeholder="Room ID (optional)"><input id="tPass" placeholder="Room password (optional)">
+<div class="row"><button id="saveBtn">Save tournament</button><button class="secondary" id="cancelEdit">Clear</button></div>
+<p id="formMsg" class="small"></p>
+</section>
+<div class="panel"><h2>Upcoming Tournaments</h2><div id="tournaments"><p class="muted">Loading schedule…</p></div></div>
+<div id="membersPanel" class="panel hidden"><h2>Squad Members</h2><p class="muted small">Members sign in with Google and enable reminders on their own phones. Their account will appear here after enabling reminders.</p><div id="members"></div></div>
+</section>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,collection,addDoc,doc,updateDoc,deleteDoc,onSnapshot,query,orderBy,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getMessaging,getToken,isSupported} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
+const firebaseConfig={
+ apiKey:"AIzaSyCw70Z3_K6f3Ny4Zs6XSmxo3uP7elOxvBY",
+ authDomain:"bold-havoc-schedule.firebaseapp.com",
+ projectId:"bold-havoc-schedule",
+ storageBucket:"bold-havoc-schedule.firebasestorage.app",
+ messagingSenderId:"628122828108",
+ appId:"1:628122828108:web:74075737d1330d8b76e3e9",
+ measurementId:"G-50HBVC7F34"
+};
+const ADMIN="rakibhk528@gmail.com";
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
+const $=id=>document.getElementById(id);let current=null,isAdmin=false,editing=null,unsubscribe=null;
+$("loginBtn").onclick=async()=>{try{await signInWithPopup(auth,provider)}catch(e){$("loginError").textContent=e.message}};
+$("logoutBtn").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,user=>{
+ current=user;
+ $("login").classList.toggle("hidden",!!user);$("app").classList.toggle("hidden",!user);
+ if(!user){if(unsubscribe)unsubscribe();return}
+ isAdmin=(user.email||"").toLowerCase()===ADMIN;
+ $("userEmail").textContent=user.email;$("role").textContent=isAdmin?"ADMIN • Full control":"SQUAD MEMBER • View schedule";
+ $("adminPanel").classList.toggle("hidden",!isAdmin);$("membersPanel").classList.toggle("hidden",!isAdmin);
+ listenTournaments();if(isAdmin)listenMembers();
+});
+function listenTournaments(){
+ if(unsubscribe)unsubscribe();
+ unsubscribe=onSnapshot(query(collection(db,"tournaments"),orderBy("date","asc")),snap=>{
+  const list=snap.docs.map(d=>({id:d.id,...d.data()}));render(list);
+ },e=>{$("tournaments").textContent="Could not load schedule: "+e.message});
+}
+function render(items){
+ const el=$("tournaments");el.innerHTML="";
+ if(!items.length){el.innerHTML='<p class="muted">No tournaments added yet.</p>';return}
+ items.forEach(t=>{
+  const div=document.createElement("div");div.className="item";
+  const dt=new Date(`${t.date}T${t.time||"00:00"}`);
+  const when=dt.toLocaleString([], {dateStyle:"medium",timeStyle:"short"});
+  div.innerHTML=`<h3>${esc(t.title||"Untitled tournament")}</h3><div class="tag">${esc(t.organization||"Organization not set")}</div><div>${esc(when)}</div><div class="small muted">Room: ${esc(t.roomId||"—")} • Password: ${esc(t.roomPassword||"—")}</div><div class="small" id="clash-${t.id}"></div>`;
+  if(isAdmin){const actions=document.createElement("div");actions.className="row";actions.style.marginTop="10px";const edit=document.createElement("button");edit.className="secondary";edit.textContent="Edit";edit.onclick=()=>fillEdit(t);const del=document.createElement("button");del.className="danger";del.textContent="Delete";del.onclick=async()=>{if(confirm("Delete this tournament?"))await deleteDoc(doc(db,"tournaments",t.id))};actions.append(edit,del);div.append(actions)}
+  el.append(div);
+ });
+ items.forEach((a,i)=>{const clash=items.some((b,j)=>i!==j&&a.date===b.date&&a.time===b.time);if(clash){const x=$("clash-"+a.id);if(x){x.className="warning small";x.textContent="⚠ Schedule clash: another tournament has the same date and time."}}});
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function clearForm(){editing=null;$("formTitle").textContent="Add Tournament";["tTitle","tOrg","tDate","tTime","tRoom","tPass"].forEach(id=>$(id).value="");$("formMsg").textContent=""}
+$("cancelEdit").onclick=clearForm;
+function fillEdit(t){editing=t.id;$("formTitle").textContent="Edit Tournament";$("tTitle").value=t.title||"";$("tOrg").value=t.organization||"";$("tDate").value=t.date||"";$("tTime").value=t.time||"";$("tRoom").value=t.roomId||"";$("tPass").value=t.roomPassword||"";window.scrollTo({top:0,behavior:"smooth"})}
+$("saveBtn").onclick=async()=>{
+ if(!isAdmin)return;const title=$("tTitle").value.trim(),date=$("tDate").value,time=$("tTime").value;
+ if(!title||!date||!time){$("formMsg").textContent="Enter tournament name, date and time.";return}
+ const data={title,organization:$("tOrg").value.trim(),date,time,roomId:$("tRoom").value.trim(),roomPassword:$("tPass").value.trim(),updatedAt:serverTimestamp()};
+ try{if(editing)await updateDoc(doc(db,"tournaments",editing),data);else await addDoc(collection(db,"tournaments"),{...data,createdAt:serverTimestamp()});clearForm();$("formMsg").textContent="Saved successfully."}catch(e){$("formMsg").textContent="Save failed: "+e.message}
+};
+async function listenMembers(){
+ onSnapshot(collection(db,"users"),snap=>{$("members").innerHTML=snap.docs.map(d=>`<div class="memberline">${esc(d.data().email||d.id)} <span class="tag">Reminder device registered</span></div>`).join("")||'<p class="muted">No members have enabled reminders yet.</p>'});
+}
+$("notifyBtn").onclick=async()=>{
+ try{
+  if(!("Notification"in window)){throw new Error("This browser does not support notifications")}
+  const permission=await Notification.requestPermission();if(permission!=="granted")throw new Error("Notification permission was not granted.");
+  const supported=await isSupported();if(!supported)throw new Error("Push messaging is not supported in this browser.");
+  const reg=await navigator.serviceWorker.register("/firebase-messaging-sw.js");
+  // Add the Web Push certificate key from Firebase Console > Project settings > Cloud Messaging.
+  const VAPID_KEY="ADD_YOUR_FIREBASE_WEB_PUSH_CERTIFICATE_KEY";
+  if(VAPID_KEY.startsWith("ADD_")){ $("notifyStatus").textContent="Permission enabled. Push setup needs the Web Push certificate key from Firebase Console.";return;}
+  const messaging=getMessaging(app),token=await getToken(messaging,{vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});
+  await setDoc(doc(db,"users",current.uid),{email:current.email, fcmToken:token,updatedAt:serverTimestamp()},{merge:true});
+  $("notifyStatus").textContent="Reminders enabled on this phone.";
+ }catch(e){$("notifyStatus").textContent=e.message}
+};
+if("serviceWorker"in navigator){navigator.serviceWorker.register("/sw.js").catch(()=>{})}
+</script>
+</body></html>
