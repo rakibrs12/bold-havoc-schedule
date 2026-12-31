@@ -1,109 +1,140 @@
 
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BOLD HAVOC | Squad Manager</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#21070d">
+<title>BOLD HAVOC | Squad Schedule</title>
+<link rel="manifest" href="./manifest.json">
+<style>
+:root{--bg:#10090c;--panel:#1e1116;--red:#8e1835;--red2:#c52d50;--text:#fff;--muted:#b9aab0;--line:#38232b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{background:#1b080e;border-bottom:1px solid var(--line);padding:15px;display:flex;align-items:center;gap:12px}
+header img{width:55px;height:55px;object-fit:contain;border-radius:10px}
+header h2{margin:0;font-size:19px;letter-spacing:1px}
+header small{color:#d99aa9}
+main{max-width:950px;margin:auto;padding:15px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin:14px 0}
+h3{margin:0 0 14px;color:#f3a4b5}
+button{background:var(--red);border:0;color:white;padding:11px 14px;border-radius:8px;font-weight:bold;cursor:pointer;margin:4px 3px}
+button:hover{background:var(--red2)}
+button.secondary{background:#34232a}
+button.danger{background:#9d2635}
+input,textarea,select{width:100%;padding:12px;margin:6px 0 12px;background:#100b0e;color:white;border:1px solid #50313c;border-radius:8px}
+textarea{min-height:110px}
+label{font-size:13px;color:#d9bdc6}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#28131b;padding:14px;border-radius:10px;text-align:center}
+.stat b{font-size:22px;display:block;color:#ff8da8}
+.stat span{font-size:12px;color:var(--muted)}
+.item{border:1px solid var(--line);padding:13px;border-radius:10px;margin:10px 0;background:#170d11}
+.item h4{margin:0 0 8px;color:#ff9db3}
+.item p{margin:5px 0;color:#d9cbd0;font-size:13px;white-space:pre-wrap}
+.muted{color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0}
+nav button{flex:1;min-width:100px}
+#loginBox{text-align:center;padding:35px 15px}
+#loginBox img{width:130px;max-width:45%;border-radius:15px}
+footer{text-align:center;color:#806b73;padding:25px;font-size:12px}
+@media(max-width:550px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}header h2{font-size:16px}}
+</style>
+</head>
+<body>
+<header>
+<img src="./bold-havoc-logo.webp" alt="BOLD HAVOC Logo" onerror="this.style.display='none'">
+<div><h2>BOLD HAVOC</h2><small>CHAOS BEGINS HERE · SQUAD SCHEDULE</small></div>
+</header>
+
+<main>
+<section id="loginBox" class="panel">
+<img src="./bold-havoc-logo.webp" alt="BOLD HAVOC">
+<h2>WELCOME TO BOLD HAVOC</h2>
+<p class="muted">Squad Tournament Management</p>
+<button onclick="login()">Continue with Google</button>
+<p id="loginError" class="muted"></p>
+</section>
+
+<section id="app" class="hidden">
+<div class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+<div><b id="userName">Member</b><div class="muted" id="userEmail"></div></div>
+<button class="secondary" onclick="logout()">Logout</button>
+</div>
+<div class="stats" style="margin-top:15px">
+<div class="stat"><b id="totalMatches">0</b><span>Tournaments</span></div>
+<div class="stat"><b id="upcomingMatches">0</b><span>Upcoming</span></div>
+<div class="stat"><b id="totalSales">RM 0</b><span>Slot Sales</span></div>
+</div>
+</div>
+
+<nav>
+<button onclick="showTab('schedule')">Schedule</button>
+<button id="addTab" class="hidden" onclick="showTab('add')">Add Tournament</button>
+<button onclick="showTab('sales')">Slot Sales</button>
+<button id="membersTab" class="hidden" onclick="showTab('members')">Members</button>
+<button onclick="enableNotifications()">Notifications</button>
+</nav>
+
+<section id="schedule" class="panel">
+<h3>Upcoming Tournaments</h3>
+<div id="tournamentList">Loading...</div>
+</section>
+
+<section id="add" class="panel hidden">
+<h3 id="formTitle">Add Tournament</h3>
+<label>Paste Tournament Description (Auto Parser)</label>
+<textarea id="rawDescription" placeholder="Paste WhatsApp tournament details here..."></textarea>
+<button onclick="parseDescription()">Auto Fill Details</button>
+<hr style="border-color:var(--line);margin:18px 0">
+<input id="tId" type="hidden">
+<label>Tournament Name</label><input id="tName" placeholder="Tournament Name">
+<label>Organization</label><input id="tOrg" placeholder="Organization">
+<div class="grid">
+<div><label>Date</label><input id="tDate" type="date"></div>
+<div><label>Match Time</label><input id="tTime" type="time"></div>
+<div><label>Room Time</label><input id="tRoomTime" type="time"></div>
+<div><label>Room Start Time</label><input id="tRoomStart" type="time"></div>
+<div><label>Map</label><input id="tMap" placeholder="B/P/K"></div>
+<div><label>Entry Fee</label><input id="tEntry" placeholder="Entry Fee"></div>
+<div><label>Prize Pool</label><input id="tPrize" placeholder="Prize Pool"></div>
+<div><label>Qualification</label><input id="tQualify" placeholder="Top 6 qualify"></div>
+<div><label>Hosted By</label><input id="tHost" placeholder="Hosted By"></div>
+<div><label>Schedule By</label><input id="tScheduleBy" placeholder="Schedule By"></div>
+</div>
+<label>Participating Teams</label><textarea id="tTeams" placeholder="Team list"></textarea>
+<label>Other Details</label><textarea id="tOther" placeholder="Additional information"></textarea>
+<button onclick="saveTournament()">Save Tournament</button>
+<button class="secondary" onclick="clearForm()">Clear</button>
+</section>
+
+<section id="sales" class="panel hidden">
+<h3>Slot Sales</h3>
+<div id="adminSales" class="hidden">
+<label>Tournament / Clash Name</label><input id="saleTournament" placeholder="Tournament name">
+<label>Sold By</label><input id="saleBy" placeholder="Squad / Other person">
+<label>Amount (RM)</label><input id="saleAmount" type="number" min="0" step="0.01" placeholder="Amount">
+<button onclick="addSale()">Record Sale</button>
+</div>
+<div id="salesList">Loading...</div>
+</section>
+
+<section id="members" class="panel hidden">
+<h3>Squad Members</h3>
+<p class="muted">Members who have signed in will appear here.</p>
+<div id="memberList"></div>
+</section>
+</section>
+</main>
+<footer>BOLD HAVOC ESPORTS · CHAOS BEGINS HERE</footer>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#0c0c10;color:#eee;font-family:Arial,sans-serif;padding:15px}
-h1{color:#ff3030;text-align:center;font-size:29px}
-h2{color:#ff4545}
-h3{margin-top:5px}
-p{line-height:1.5}
-.box{background:#191920;padding:16px;border:1px solid #333;border-radius:13px;margin:15px 0}
-input,select,textarea{width:100%;padding:12px;margin:6px 0;background:#25252e;color:white;border:1px solid #494954;border-radius:8px;font-size:15px}
-textarea{min-height:140px;resize:vertical}
-button{padding:11px 15px;background:#d71935;color:white;border:0;border-radius:8px;margin:5px 3px;font-weight:bold;cursor:pointer}
-button.secondary{background:#41414d}
-button.green{background:#16834a}
-button:disabled{opacity:.5}
-.card{background:#191920;border:1px solid #38383f;padding:14px;border-radius:12px;margin:13px 0}
-.card p{margin:7px 0;color:#ccc}
-.alert{color:#ff5555;font-weight:bold}
-.pending{color:#ffcc55;font-weight:bold}
-.success{color:#39d98a;font-weight:bold}
-.badge{display:inline-block;padding:6px 10px;border-radius:7px;background:#38333a;margin:5px 0;font-size:12px;font-weight:bold}
-.stat{background:#24242d;padding:13px;border-radius:9px;text-align:center}
-.stat strong{display:block;font-size:21px;color:#ff4545;margin-top:7px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-small{color:#aaa}
-.hidden{display:none}
-hr{border:0;border-top:1px solid #38383f;margin:15px 0}
-label{display:block;margin-top:10px;color:#ccc;font-size:13px}
-</style>
-</head>
-
-<body>
-
-<h1>🐎 BOLD HAVOC</h1>
-<p style="text-align:center;color:#aaa">SQUAD TOURNAMENT MANAGER</p>
-
-<div class="box" id="loginBox">
-<h3>🔐 Google Login</h3>
-<button onclick="login()">Login with Google</button>
-<p id="loginError"></p>
-</div>
-
-<div id="app" class="hidden">
-
-<p id="user"></p>
-<button class="secondary" onclick="logout()">Logout</button>
-
-<div class="box" id="adminBox" style="display:none">
-<h2>⚡ AUTO TOURNAMENT PARSER</h2>
-<p>WhatsApp বা Organization-এর Tournament Description Paste করো।</p>
-<textarea id="description" placeholder="Paste tournament description here..."></textarea>
-<button onclick="autoParseTournament()">⚡ AUTO FILL DETAILS</button>
-<p id="parserStatus"></p>
-
-<hr>
-
-<h2 id="formTitle">➕ ADD TOURNAMENT</h2>
-
-<input id="name" placeholder="Tournament Name">
-<input id="org" placeholder="Organization Name">
-<label>Match Date</label>
-<input id="date" type="date">
-<label>Match Time</label>
-<input id="time" type="time">
-<input id="map" placeholder="Map (Optional)">
-<input id="mode" placeholder="Mode (Optional)">
-
-<label>Entry Fee / Tournament Cost (RM)</label>
-<input id="entryFee" type="number" min="0" step="0.01" placeholder="0">
-
-<button onclick="saveMatch()">SAVE TOURNAMENT</button>
-<button id="cancel" class="secondary hidden" onclick="clearForm()">CANCEL EDIT</button>
-<p id="msg"></p>
-</div>
-
-<div class="box">
-<h2>📊 MONTHLY REPORT</h2>
-<label>Select Month</label>
-<input type="month" id="reportMonth">
-
-<div class="grid">
-<div class="stat">Total Matches<strong id="totalMatches">0</strong></div>
-<div class="stat">Pending Results<strong id="pendingCount">0</strong></div>
-<div class="stat">Entry Fee / Cost<strong id="totalCost">RM 0.00</strong></div>
-<div class="stat">Prize Money<strong id="totalPrize">RM 0.00</strong></div>
-<div class="stat">Slot SELL Income<strong id="totalSell">RM 0.00</strong></div>
-<div class="stat">Net Profit / Loss<strong id="netProfit">RM 0.00</strong></div>
-</div>
-<p id="reportStatus"></p>
-</div>
-
-<h2>📅 TOURNAMENT SCHEDULE</h2>
-<div id="matches">Loading...</div>
-
-</div>
-
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script>
 const firebaseConfig = {
  apiKey:"AIzaSyCw70Z3_K6f3Ny4Zs6XSmxo3uP7elOxvBY",
@@ -111,456 +142,205 @@ const firebaseConfig = {
  projectId:"bold-havoc-schedule",
  storageBucket:"bold-havoc-schedule.firebasestorage.app",
  messagingSenderId:"628122828108",
- appId:"1:628122828108:web:74075737d1330d8b76e3e9"
+ appId:"1:628122828108:web:74075737d1330d8b76e3e9",
+ measurementId:"G-50HBVC7F34"
 };
-
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth();
-const db=firebase.firestore();
+const auth=firebase.auth(), db=firebase.firestore();
 const ADMIN="rakibhk528@gmail.com";
+let currentUser=null,isAdmin=false,tournaments=[],sales=[];
+const $=id=>document.getElementById(id);
+const val=id=>$(id).value.trim();
 
-let editing=null;
-let allMatches=[];
-let unsubscribe=null;
-
-function isAdmin(){
- return auth.currentUser &&
- auth.currentUser.email.toLowerCase()===ADMIN.toLowerCase();
-}
-
-function login(){
- const provider=new firebase.auth.GoogleAuthProvider();
- auth.signInWithPopup(provider).catch(e=>{
-  document.getElementById("loginError").textContent=e.message;
- });
-}
-
-function logout(){auth.signOut();}
-
-auth.onAuthStateChanged(user=>{
- if(!user){
-  if(unsubscribe){unsubscribe();unsubscribe=null;}
-  document.getElementById("loginBox").style.display="block";
-  document.getElementById("app").classList.add("hidden");
-  return;
- }
-
- document.getElementById("loginBox").style.display="none";
- document.getElementById("app").classList.remove("hidden");
- document.getElementById("user").textContent="Logged in: "+user.email;
- document.getElementById("adminBox").style.display=isAdmin()?"block":"none";
-
- loadMatches();
+auth.onAuthStateChanged(async user=>{
+ currentUser=user;
+ if(!user){$("loginBox").classList.remove("hidden");$("app").classList.add("hidden");return}
+ isAdmin=(user.email||"").toLowerCase()===ADMIN;
+ $("loginBox").classList.add("hidden");$("app").classList.remove("hidden");
+ $("userName").textContent=user.displayName||"Squad Member";
+ $("userEmail").textContent=user.email+(isAdmin?" · ADMIN":" · MEMBER");
+ $("addTab").classList.toggle("hidden",!isAdmin);
+ $("membersTab").classList.toggle("hidden",!isAdmin);
+ $("adminSales").classList.toggle("hidden",!isAdmin);
+ try{
+  await db.collection("members").doc(user.uid).set({
+   uid:user.uid,name:user.displayName||"",email:user.email||"",
+   photo:user.photoURL||"",lastLogin:firebase.firestore.FieldValue.serverTimestamp()
+  },{merge:true});
+  await registerPushToken();
+ }catch(e){console.error(e)}
+ loadAll();
 });
-
-function loadMatches(){
- if(unsubscribe)unsubscribe();
-
- unsubscribe=db.collection("tournaments")
- .orderBy("date")
- .onSnapshot(snapshot=>{
-  allMatches=[];
-  snapshot.forEach(doc=>{
-   allMatches.push({id:doc.id,...doc.data()});
-  });
-  showMatches();
-  updateReport();
- },e=>alert("Schedule error: "+e.message));
+async function login(){
+ try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}
+ catch(e){$("loginError").textContent=e.message}
 }
-
-function val(id){
- return document.getElementById(id).value.trim();
+function logout(){auth.signOut()}
+function showTab(id){
+ ["schedule","add","sales","members"].forEach(x=>$(x).classList.add("hidden"));
+ $(id).classList.remove("hidden");
 }
-
-function saveMatch(){
- if(!isAdmin()){alert("Admin only");return;}
-
- const data={
-  name:val("name"),
-  org:val("org"),
-  date:val("date"),
-  time:val("time"),
-  map:val("map"),
-  mode:val("mode"),
-  entryFee:Number(val("entryFee"))||0
- };
-
- if(!data.name||!data.date||!data.time){
-  alert("Tournament Name, Date এবং Time দিতে হবে।");
-  return;
- }
-
- const clash=allMatches.find(m=>
-  m.id!==editing && m.date===data.date && m.time===data.time
- );
-
- if(clash && !confirm("⚠️ CLASH ALERT! "+clash.name+
- " একই সময়ে আছে। তবুও Save করবে?"))return;
-
- let action;
-
- if(editing){
-  action=db.collection("tournaments").doc(editing).update(data);
- }else{
-  data.result="PENDING";
-  data.prizeMoney=0;
-  data.sellAmount=0;
-  data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
-  action=db.collection("tournaments").add(data);
- }
-
- action.then(()=>{
-  document.getElementById("msg").textContent="✅ Tournament Saved!";
-  clearForm();
- }).catch(e=>alert(e.message));
+function dateTime(date,time){
+ if(!date)return null;
+ const d=new Date(date+"T"+(time||"00:00")+":00");
+ return isNaN(d)?null:d;
 }
-
-function editMatch(m){
- if(!isAdmin())return;
- editing=m.id;
-
- ["name","org","date","time","map","mode"].forEach(k=>{
-  document.getElementById(k).value=m[k]||"";
+function loadAll(){
+ db.collection("tournaments").orderBy("startAt","asc").onSnapshot(s=>{
+  tournaments=s.docs.map(d=>({id:d.id,...d.data()}));renderTournaments();
+ },e=>{$("tournamentList").textContent=e.message});
+ db.collection("sales").orderBy("createdAt","desc").onSnapshot(s=>{
+  sales=s.docs.map(d=>({id:d.id,...d.data()}));renderSales();
  });
-
- document.getElementById("entryFee").value=m.entryFee||0;
- document.getElementById("formTitle").textContent="✏️ EDIT TOURNAMENT";
- document.getElementById("cancel").classList.remove("hidden");
- window.scrollTo(0,0);
+ if(isAdmin){
+  db.collection("members").onSnapshot(s=>{
+   $("memberList").innerHTML=s.docs.map(d=>{
+    let m=d.data();return `<div class="item"><b>${esc(m.name||"Member")}</b><p>${esc(m.email||"")}</p></div>`;
+   }).join("")||"No members yet";
+  });
+ }
 }
-
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderTournaments(){
+ const now=new Date();
+ $("totalMatches").textContent=tournaments.length;
+ $("upcomingMatches").textContent=tournaments.filter(t=>t.startAt&&t.startAt.toDate()>now).length;
+ $("tournamentList").innerHTML=tournaments.map(t=>{
+  const dt=t.startAt?.toDate();
+  return `<div class="item">
+   <h4>${esc(t.name||"Tournament")}</h4>
+   <p>Organization: ${esc(t.org||"-")}</p>
+   <p>Date: ${dt?dt.toLocaleDateString():(esc(t.date||"-"))} · Match: ${esc(t.matchTime||"-")}</p>
+   <p>Room Time: ${esc(t.roomTime||"-")} · Room Start: ${esc(t.roomStart||"-")}</p>
+   <p>Map: ${esc(t.map||"-")} · Entry: ${esc(t.entry||"-")} · Prize: ${esc(t.prize||"-")}</p>
+   <p>Qualification: ${esc(t.qualify||"-")}</p>
+   <p>Hosted By: ${esc(t.host||"-")} · Schedule By: ${esc(t.scheduleBy||"-")}</p>
+   <p>Teams: ${esc(t.teams||"-")}</p><p>${esc(t.other||"")}</p>
+   ${isAdmin?`<button onclick="editTournament('${t.id}')">Edit</button><button class="danger" onclick="deleteTournament('${t.id}')">Delete</button>`:""}
+  </div>`;
+ }).join("")||'<p class="muted">No tournaments added yet.</p>';
+}
+function parseDescription(){
+ const raw=val("rawDescription");
+ if(!raw){alert("First paste tournament description");return}
+ const lines=raw.split(/\n/).map(x=>x.trim()).filter(Boolean);
+ function find(patterns){
+  for(const line of lines)for(const p of patterns){let m=line.match(p);if(m)return (m[1]||"").trim()}
+  return "";
+ }
+ const clean=s=>s.replace(/^[•\-:\s]+/,"").trim();
+ let name=find([/^\s*(.+?(?:CLASH|CUP|TOURNAMENT|LEAGUE|SCRIM).*)$/i]);
+ let org=find([/^(?:ORG|ORGANIZATION)\s*[:\-]\s*(.+)/i]);
+ let date=find([/^(?:DATE|MATCH DATE)\s*[:\-]\s*(.+)/i]);
+ let matchTime=find([/^(?:MATCH TIME|TIME)\s*[:\-]\s*(.+)/i]);
+ let room=find([/^(?:ROOM ID|ROOM TIME)\s*[:\-]\s*(.+)/i]);
+ let roomStart=find([/^(?:ROOM ST|ROOM START(?: TIME)?)\s*[:\-]\s*(.+)/i]);
+ let map=find([/^(?:MAP)\s*[:\-]\s*(.+)/i]);
+ let entry=find([/^(?:ENTRY FEE|ENTRY)\s*[:\-]\s*(.+)/i]);
+ let prize=find([/^(?:PRIZE POOL|PRIZE)\s*[:\-]\s*(.+)/i]);
+ let qualify=find([/^(?:QUALIFICATION|QUALIFY|TOP)\s*[:\-]?\s*(.+)/i]);
+ let host=find([/^(?:HOSTED BY|HOST)\s*[:\-]\s*(.+)/i]);
+ let schedule=find([/^(?:SCHEDULE BY|SCHEDULE)\s*[:\-]\s*(.+)/i]);
+ const set=(id,v)=>{if(v)$(id).value=clean(v)};
+ set("tName",name);set("tOrg",org);set("tMap",map);set("tEntry",entry);
+ set("tPrize",prize);set("tQualify",qualify);set("tHost",host);set("tScheduleBy",schedule);
+ set("tRoomTime",room);set("tRoomStart",roomStart);set("tTime",matchTime);
+ if(date){
+  let m=date.match(/(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})/);
+  let iso="";
+  if(m){let d=new Date(`${m[2]} ${m[1]}, ${m[3]}`);if(!isNaN(d))iso=d.toISOString().slice(0,10)}
+  else if(/\d{4}-\d{2}-\d{2}/.test(date))iso=date.match(/\d{4}-\d{2}-\d{2}/)[0];
+  if(iso)$("tDate").value=iso;
+ }
+ const teamStart=lines.findIndex(x=>/PARTICIPATING TEAMS|TEAMS/i.test(x));
+ if(teamStart>=0){
+  let teams=[];for(let i=teamStart+1;i<lines.length;i++){
+   if(/^(HOSTED BY|SCHEDULE BY)/i.test(lines[i]))break;
+   teams.push(lines[i]);
+  }$("tTeams").value=teams.join("\n");
+ }
+ $("tOther").value=raw;
+ alert("Parser finished. Please check the fields before saving.");
+}
 function clearForm(){
- editing=null;
- ["name","org","date","time","map","mode","entryFee"].forEach(k=>{
-  document.getElementById(k).value="";
- });
- document.getElementById("formTitle").textContent="➕ ADD TOURNAMENT";
- document.getElementById("cancel").classList.add("hidden");
+ ["tId","rawDescription","tName","tOrg","tDate","tTime","tRoomTime","tRoomStart","tMap","tEntry","tPrize","tQualify","tHost","tScheduleBy","tTeams","tOther"].forEach(x=>$(x).value="");
+ $("formTitle").textContent="Add Tournament";
 }
-
-function deleteMatch(id){
- if(!isAdmin())return;
- if(confirm("এই Tournament Delete করবে?")){
-  db.collection("tournaments").doc(id).delete()
-  .catch(e=>alert(e.message));
- }
-}
-
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",
-  '"':"&quot;","'":"&#39;"
- }[c]));
-}
-
-function showMatches(){
- const area=document.getElementById("matches");
- area.innerHTML="";
-
- if(!allMatches.length){
-  area.textContent="এখনো কোনো Tournament নেই।";
-  return;
- }
-
- allMatches.forEach(m=>{
-  const clash=allMatches.some(x=>
-   x.id!==m.id && x.date===m.date && x.time===m.time
-  );
-
-  const result=m.result||"PENDING";
-  const card=document.createElement("div");
-  card.className="card";
-
-  const title=document.createElement("h3");
-  title.textContent=m.name||"Tournament";
-  card.appendChild(title);
-
-  const details=[
-   "Organization: "+(m.org||"-"),
-   "Date: "+(m.date||"-"),
-   "Time: "+(m.time||"-"),
-   "Map: "+(m.map||"-"),
-   "Mode: "+(m.mode||"-"),
-   "Entry Fee: RM "+(Number(m.entryFee)||0).toFixed(2),
-   "Prize Money: RM "+(Number(m.prizeMoney)||0).toFixed(2),
-   "Slot SELL: RM "+(Number(m.sellAmount)||0).toFixed(2)
-  ];
-
-  details.forEach(t=>{
-   const p=document.createElement("p");
-   p.textContent=t;
-   card.appendChild(p);
-  });
-
-  const badge=document.createElement("div");
-  badge.className="badge "+(result==="PENDING"?"pending":
-   result==="LOSS"?"alert":"success");
-  badge.textContent="RESULT: "+result;
-  card.appendChild(badge);
-
-  if(clash){
-   const warning=document.createElement("p");
-   warning.className="alert";
-   warning.textContent="⚠️ CLASH ALERT: একই সময়ে অন্য Tournament আছে!";
-   card.appendChild(warning);
-  }
-
-  if(result==="NEXT ROUND" && m.nextMatchId){
-   const p=document.createElement("p");
-   p.textContent="পরবর্তী ম্যাচ তৈরি হয়েছে।";
-   card.appendChild(p);
-  }
-
-  if(isAdmin()){
-   const edit=document.createElement("button");
-   edit.textContent="Edit";
-   edit.onclick=()=>editMatch(m);
-   card.appendChild(edit);
-
-   const del=document.createElement("button");
-   del.textContent="Delete";
-   del.onclick=()=>deleteMatch(m.id);
-   card.appendChild(del);
-
-   const hr=document.createElement("hr");
-   card.appendChild(hr);
-
-   const heading=document.createElement("h3");
-   heading.textContent="🏁 UPDATE MATCH RESULT";
-   card.appendChild(heading);
-
-   const select=document.createElement("select");
-   select.id="result-"+m.id;
-
-   ["PENDING","LOSS","PROFIT","NEXT ROUND","SELL"].forEach(s=>{
-    const option=document.createElement("option");
-    option.value=s;
-    option.textContent=s;
-    if(s===result)option.selected=true;
-    select.appendChild(option);
-   });
-   card.appendChild(select);
-
-   const prize=document.createElement("input");
-   prize.type="number";
-   prize.min="0";
-   prize.step="0.01";
-   prize.placeholder="Prize Money (RM)";
-   prize.id="prize-"+m.id;
-   prize.value=m.prizeMoney||0;
-   card.appendChild(prize);
-
-   const sell=document.createElement("input");
-   sell.type="number";
-   sell.min="0";
-   sell.step="0.01";
-   sell.placeholder="Slot SELL Amount (RM)";
-   sell.id="sell-"+m.id;
-   sell.value=m.sellAmount||0;
-   card.appendChild(sell);
-
-   const nextDate=document.createElement("input");
-   nextDate.type="date";
-   nextDate.id="nextdate-"+m.id;
-   nextDate.value=m.nextDate||"";
-   nextDate.className="hidden";
-   card.appendChild(nextDate);
-
-   const nextTime=document.createElement("input");
-   nextTime.type="time";
-   nextTime.id="nexttime-"+m.id;
-   nextTime.value=m.nextTime||"";
-   nextTime.className="hidden";
-   card.appendChild(nextTime);
-
-   const hint=document.createElement("small");
-   hint.textContent="NEXT ROUND দিলে নতুন ম্যাচের Date ও Time দিতে হবে।";
-   hint.className="hidden";
-   card.appendChild(hint);
-
-   select.onchange=()=>{
-    const show=select.value==="NEXT ROUND";
-    nextDate.classList.toggle("hidden",!show);
-    nextTime.classList.toggle("hidden",!show);
-    hint.classList.toggle("hidden",!show);
-   };
-
-   select.onchange();
-
-   const save=document.createElement("button");
-   save.className="green";
-   save.textContent="SAVE RESULT";
-   save.onclick=()=>saveResult(m.id);
-   card.appendChild(save);
-  }
-
-  area.appendChild(card);
- });
-}
-
-async function saveResult(id){
- if(!isAdmin())return;
-
- const status=document.getElementById("result-"+id).value;
- const prize=Number(document.getElementById("prize-"+id).value)||0;
- const sell=Number(document.getElementById("sell-"+id).value)||0;
- const match=allMatches.find(m=>m.id===id);
- if(!match)return;
-
+async function saveTournament(){
+ if(!isAdmin)return alert("Admin only");
+ const date=val("tDate");
+ if(!val("tName")||!date)return alert("Tournament name and date are required");
+ const start=dateTime(date,val("tTime")||val("tRoomTime")||"00:00");
  const data={
-  result:status,
-  prizeMoney:prize,
-  sellAmount:sell,
-  resultUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  name:val("tName"),org:val("tOrg"),date,matchTime:val("tTime"),
+  roomTime:val("tRoomTime"),roomStart:val("tRoomStart"),map:val("tMap"),
+  entry:val("tEntry"),prize:val("tPrize"),qualify:val("tQualify"),
+  host:val("tHost"),scheduleBy:val("tScheduleBy"),teams:val("tTeams"),
+  other:val("tOther"),startAt:firebase.firestore.Timestamp.fromDate(start),
+  reminderSent:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()
  };
-
- if(status==="NEXT ROUND"){
-  const date=document.getElementById("nextdate-"+id).value;
-  const time=document.getElementById("nexttime-"+id).value;
-
-  if(!date||!time){
-   alert("পরবর্তী ম্যাচের Date ও Time দিতে হবে।");
-   return;
-  }
-
-  if(match.nextMatchId){
-   alert("এই Tournament-এর পরবর্তী ম্যাচ আগে থেকেই তৈরি আছে।");
-   return;
-  }
-
-  try{
-   const nextData={
-    name:match.name,
-    org:match.org,
-    date:date,
-    time:time,
-    map:match.map||"",
-    mode:match.mode||"",
-    entryFee:0,
-    prizeMoney:0,
-    sellAmount:0,
-    result:"PENDING",
-    previousMatchId:id,
-    createdAt:firebase.firestore.FieldValue.serverTimestamp()
-   };
-
-   const newRef=await db.collection("tournaments").add(nextData);
-   data.nextMatchId=newRef.id;
-   data.nextDate=date;
-   data.nextTime=time;
-  }catch(e){
-   alert("Next Round তৈরি হয়নি: "+e.message);
-   return;
-  }
- }
-
- db.collection("tournaments").doc(id).update(data)
- .then(()=>alert("✅ Result Saved!"))
- .catch(e=>alert(e.message));
+ try{
+  if(val("tId"))await db.collection("tournaments").doc(val("tId")).update(data);
+  else{data.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection("tournaments").add(data)}
+  clearForm();showTab("schedule");alert("Tournament saved");
+ }catch(e){alert(e.message)}
 }
-
-function updateReport(){
- const month=document.getElementById("reportMonth").value;
- const list=allMatches.filter(m=>m.date&&m.date.startsWith(month));
-
- const total=list.length;
- const pending=list.filter(m=>(m.result||"PENDING")==="PENDING").length;
- const cost=list.reduce((s,m)=>s+(Number(m.entryFee)||0),0);
- const prize=list.reduce((s,m)=>s+(Number(m.prizeMoney)||0),0);
- const sell=list.reduce((s,m)=>s+(Number(m.sellAmount)||0),0);
- const net=prize+sell-cost;
-
- document.getElementById("totalMatches").textContent=total;
- document.getElementById("pendingCount").textContent=pending;
- document.getElementById("totalCost").textContent="RM "+cost.toFixed(2);
- document.getElementById("totalPrize").textContent="RM "+prize.toFixed(2);
- document.getElementById("totalSell").textContent="RM "+sell.toFixed(2);
-
- const netEl=document.getElementById("netProfit");
- netEl.textContent=(net>=0?"+":"-")+"RM "+Math.abs(net).toFixed(2);
- netEl.style.color=net>=0?"#39d98a":"#ff5555";
-
- document.getElementById("reportStatus").textContent=
- "এই মাসের "+total+"টি ম্যাচের হিসাব।";
+function editTournament(id){
+ const t=tournaments.find(x=>x.id===id);if(!t)return;
+ $("tId").value=id;
+ const fields={tName:"name",tOrg:"org",tDate:"date",tTime:"matchTime",tRoomTime:"roomTime",tRoomStart:"roomStart",tMap:"map",tEntry:"entry",tPrize:"prize",tQualify:"qualify",tHost:"host",tScheduleBy:"scheduleBy",tTeams:"teams",tOther:"other"};
+ Object.entries(fields).forEach(([a,b])=>$(a).value=t[b]||"");
+ $("formTitle").textContent="Edit Tournament";showTab("add");
 }
-
-document.getElementById("reportMonth").value=
- new Date().toISOString().slice(0,7);
-document.getElementById("reportMonth").addEventListener("change",updateReport);
-
-// AUTO PARSER
-function autoParseTournament(){
- const text=document.getElementById("description").value;
- const status=document.getElementById("parserStatus");
-
- if(!text.trim()){
-  status.textContent="আগে Description Paste করো।";
-  return;
- }
-
- function getValue(labels){
-  const re=new RegExp(
-   "(?:^|\\n)\\s*(?:"+labels.join("|")+")\\s*[:：\\-]\\s*([^\\n]+)","i"
-  );
-  const m=text.match(re);
-  return m?m[1].trim():"";
- }
-
- function fill(id,value){
-  if(value)document.getElementById(id).value=value;
- }
-
- fill("name",getValue([
-  "Tournament Name","Match Name","Event Name","Tournament"
- ]));
-
- fill("org",getValue([
-  "Organization","Organisation","Org","Hosted By","Organized By","Organised By"
- ]));
-
- fill("map",getValue(["Map","Battle Map"]));
- fill("mode",getValue(["Mode","Game Mode"]));
-
- const dateText=getValue(["Match Date","Tournament Date","Date"]);
- let date="";
-
- const source=dateText||text;
- const dateMatch=source.match(
-  /\b(\d{4}-\d{2}-\d{2}|\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4})\b/
- );
-
- if(dateMatch){
-  const d=dateMatch[1];
-  if(/^\d{4}-/.test(d)){
-   date=d;
-  }else{
-   const p=d.split(/[\/.-]/);
-   date=p[2]+"-"+p[1].padStart(2,"0")+"-"+p[0].padStart(2,"0");
-  }
- }
- fill("date",date);
-
- const timeText=getValue(["Match Time","Tournament Time","Time"]);
- const timeSource=timeText||text;
- const tm=timeSource.match(
-  /\b(1[0-2]|0?[1-9]):([0-5]\d)\s*(AM|PM)\b|\b([01]?\d|2[0-3]):([0-5]\d)\b/i
- );
-
- let time="";
- if(tm){
-  if(tm[3]){
-   let h=Number(tm[1]);
-   if(tm[3].toUpperCase()==="PM"&&h!==12)h+=12;
-   if(tm[3].toUpperCase()==="AM"&&h===12)h=0;
-   time=String(h).padStart(2,"0")+":"+tm[2];
-  }else{
-   time=String(tm[4]).padStart(2,"0")+":"+tm[5];
-  }
- }
- fill("time",time);
-
- status.textContent="✅ তথ্য পাওয়া গেলে ফর্মে বসানো হয়েছে। Save করার আগে সব মিলিয়ে নাও।";
+async function deleteTournament(id){
+ if(!isAdmin||!confirm("Delete this tournament?"))return;
+ await db.collection("tournaments").doc(id).delete();
 }
+async function addSale(){
+ if(!isAdmin)return;
+ let amount=Number(val("saleAmount"));
+ if(!val("saleTournament")||!val("saleBy")||!(amount>0))return alert("Fill all sale details");
+ await db.collection("sales").add({
+  tournament:val("saleTournament"),soldBy:val("saleBy"),amount,
+  createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+  createdBy:currentUser.uid
+ });
+ ["saleTournament","saleBy","saleAmount"].forEach(x=>$(x).value="");
+}
+function renderSales(){
+ const total=sales.reduce((a,s)=>a+Number(s.amount||0),0);
+ $("totalSales").textContent="RM "+total.toFixed(2);
+ $("salesList").innerHTML=sales.map(s=>`<div class="item">
+ <b>${esc(s.tournament)}</b><p>Sold by: ${esc(s.soldBy)}</p>
+ <p>Amount: RM ${Number(s.amount||0).toFixed(2)}</p>
+ ${isAdmin?`<button class="danger" onclick="deleteSale('${s.id}')">Delete</button>`:""}
+ </div>`).join("")||"No sales recorded";
+}
+async function deleteSale(id){
+ if(isAdmin&&confirm("Delete this sale?"))await db.collection("sales").doc(id).delete();
+}
+async function registerPushToken(){
+ if(!("serviceWorker" in navigator)||!("Notification" in window))return;
+ try{
+  const reg=await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+  // Add your Firebase Web Push certificate VAPID public key below.
+  const VAPID_KEY="PASTE_YOUR_VAPID_PUBLIC_KEY_HERE";
+  if(VAPID_KEY.startsWith("PASTE_"))return;
+  const messaging=firebase.messaging();
+  const token=await messaging.getToken({vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});
+  if(token)await db.collection("fcmTokens").add({
+   uid:currentUser.uid,token,createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+ }catch(e){console.log("Push setup:",e.message)}
+}
+async function enableNotifications(){
+ if(!currentUser)return;
+ if(!("Notification" in window))return alert("This browser does not support notifications");
+ const permission=await Notification.requestPermission();
+ if(permission==="granted"){await registerPushToken();alert("Notification permission enabled.")}
+ else alert("Notification permission was not granted.");
+}
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.error));
 </script>
 </body>
 </html>
