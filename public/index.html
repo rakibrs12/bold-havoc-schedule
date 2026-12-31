@@ -3,34 +3,38 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#21070d">
 <title>BOLD HAVOC | Squad Schedule</title>
 <link rel="manifest" href="./manifest.json">
 
 <style>
-:root{--bg:#10090c;--panel:#1e1116;--red:#8e1835;--red2:#c52d50;--text:#fff;--muted:#b9aab0;--line:#38232b}
+:root{
+ --bg:#10090c;--panel:#1e1116;--red:#8e1835;
+ --red2:#c52d50;--text:#fff;--muted:#b9aab0;
+ --line:#38232b;--green:#35c98b;--danger:#ff536d
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-header{background:#1b080e;border-bottom:1px solid var(--line);padding:15px;display:flex;align-items:center;gap:12px}
-header img{width:55px;height:55px;object-fit:contain;border-radius:10px}
+header{background:#1b080e;border-bottom:1px solid var(--line);padding:13px;display:flex;align-items:center;gap:12px}
+header img{width:52px;height:52px;object-fit:contain;border-radius:10px}
 header h2{margin:0;font-size:19px;letter-spacing:1px}
 header small{color:#d99aa9}
-main{max-width:950px;margin:auto;padding:15px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin:14px 0}
+main{max-width:1000px;margin:auto;padding:13px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin:13px 0}
 h3{margin:0 0 14px;color:#f3a4b5}
 button{background:var(--red);border:0;color:white;padding:11px 14px;border-radius:8px;font-weight:bold;cursor:pointer;margin:4px 3px}
 button:hover{background:var(--red2)}
 button.secondary{background:#34232a}
 button.danger{background:#9d2635}
 input,textarea,select{width:100%;padding:12px;margin:6px 0 12px;background:#100b0e;color:white;border:1px solid #50313c;border-radius:8px}
-textarea{min-height:110px}
+textarea{min-height:95px}
 label{font-size:13px;color:#d9bdc6}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.stat{background:#28131b;padding:14px;border-radius:10px;text-align:center}
-.stat b{font-size:22px;display:block;color:#ff8da8}
-.stat span{font-size:12px;color:var(--muted)}
+.stat{background:#28131b;padding:13px;border-radius:10px;text-align:center}
+.stat b{font-size:20px;display:block;color:#ff8da8}
+.stat span{font-size:11px;color:var(--muted)}
 .item{border:1px solid var(--line);padding:13px;border-radius:10px;margin:10px 0;background:#170d11}
 .item h4{margin:0 0 8px;color:#ff9db3}
 .item p{margin:5px 0;color:#d9cbd0;font-size:13px;white-space:pre-wrap}
@@ -38,16 +42,35 @@ label{font-size:13px;color:#d9bdc6}
 .hidden{display:none!important}
 nav{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0}
 nav button{flex:1;min-width:100px}
-#loginBox{text-align:center;padding:35px 15px}
-#loginBox img{width:150px;height:150px;max-width:60%;object-fit:contain;border-radius:15px}
+#loginBox{text-align:center;padding:30px 15px}
+#loginBox img{width:145px;height:145px;object-fit:contain}
 footer{text-align:center;color:#806b73;padding:25px;font-size:12px}
-@media(max-width:550px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}header h2{font-size:16px}}
+.homeCards{display:grid;grid-template-columns:1.3fr 1fr;gap:10px;margin:12px 0}
+.homeCard{border:1px solid var(--line);border-radius:14px;padding:16px;min-height:145px;text-align:left;width:100%;margin:0}
+.todayCard{background:linear-gradient(145deg,#6f102c,#290c18)}
+.balanceCard{background:linear-gradient(145deg,#30202a,#1b1117)}
+.homeCard .big{font-size:32px;font-weight:bold;display:block;margin:12px 0 5px}
+.homeCard small{color:#f0c5d0}
+.profit{color:var(--green)!important}
+.loss{color:var(--danger)!important}
+.zero{color:#fff!important}
+.clickRow{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.tag{display:inline-block;background:#43202e;padding:5px 9px;border-radius:20px;font-size:11px;color:#ffd5df}
+.detailBtn{width:100%;text-align:left;background:#28131b;border:1px solid var(--line);margin:5px 0}
+@media(max-width:550px){
+ .grid{grid-template-columns:1fr}
+ .homeCards{grid-template-columns:1.2fr 1fr}
+ .homeCard{padding:12px;min-height:135px}
+ .homeCard .big{font-size:25px}
+ header h2{font-size:16px}
+ .stats{grid-template-columns:repeat(3,1fr)}
+}
 </style>
 </head>
 
 <body>
 <header>
-<img src="/bold-havoc-logo.webp" alt="BOLD HAVOC Logo">
+<img src="./bold-havoc-logo.webp" alt="BOLD HAVOC Logo">
 <div>
 <h2>BOLD HAVOC</h2>
 <small>CHAOS BEGINS HERE · SQUAD SCHEDULE</small>
@@ -56,7 +79,7 @@ footer{text-align:center;color:#806b73;padding:25px;font-size:12px}
 
 <main>
 <section id="loginBox" class="panel">
-<img src="/bold-havoc-logo.webp" alt="BOLD HAVOC Logo">
+<img src="./bold-havoc-logo.webp" alt="BOLD HAVOC Logo">
 <h2>WELCOME TO BOLD HAVOC</h2>
 <p class="muted">Squad Tournament Management</p>
 <button onclick="login()">Continue with Google</button>
@@ -64,26 +87,47 @@ footer{text-align:center;color:#806b73;padding:25px;font-size:12px}
 </section>
 
 <section id="app" class="hidden">
+
 <div class="panel">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+<div class="clickRow">
 <div><b id="userName">Member</b><div class="muted" id="userEmail"></div></div>
 <button class="secondary" onclick="logout()">Logout</button>
 </div>
 
-<div class="stats" style="margin-top:15px">
-<div class="stat"><b id="totalMatches">0</b><span>Tournaments</span></div>
-<div class="stat"><b id="upcomingMatches">0</b><span>Upcoming</span></div>
-<div class="stat"><b id="totalSales">৳ 0.00</b><span>Slot Sales (BDT)</span></div>
+<div class="homeCards">
+<button class="homeCard todayCard" onclick="showTab('today')">
+<small>TODAY'S MATCH</small>
+<span class="big" id="todayCount">0</span>
+<small>MATCHES TODAY · VIEW DETAILS →</small>
+</button>
+
+<button class="homeCard balanceCard" onclick="balanceClick()">
+<small>CURRENT BALANCE</small>
+<span class="big" id="homeBalance">৳0</span>
+<small id="balanceStatus">VIEW DETAILS →</small>
+</button>
+</div>
+
+<div class="stats">
+<div class="stat"><b id="totalMatches">0</b><span>TOURNAMENTS</span></div>
+<div class="stat"><b id="upcomingMatches">0</b><span>UPCOMING</span></div>
+<div class="stat"><b id="totalSales">৳0</b><span>TOTAL SELL</span></div>
 </div>
 </div>
 
 <nav>
 <button onclick="showTab('schedule')">Schedule</button>
-<button id="addTab" class="hidden" onclick="showTab('add')">Add Tournament</button>
-<button onclick="showTab('sales')">Slot Sales</button>
+<button id="addTab" class="hidden" onclick="showTab('add')">Add Match</button>
+<button onclick="showTab('sales')">Slot Sell</button>
+<button id="financeTab" class="hidden" onclick="showTab('finance')">Finance</button>
+<button id="historyTab" class="hidden" onclick="showTab('history')">History</button>
 <button id="membersTab" class="hidden" onclick="showTab('members')">Members</button>
-<button onclick="enableNotifications()">Notifications</button>
 </nav>
+
+<section id="today" class="panel hidden">
+<h3>TODAY'S MATCH SCHEDULE</h3>
+<div id="todayList"></div>
+</section>
 
 <section id="schedule" class="panel">
 <h3>Upcoming Tournaments</h3>
@@ -91,15 +135,26 @@ footer{text-align:center;color:#806b73;padding:25px;font-size:12px}
 </section>
 
 <section id="add" class="panel hidden">
-<h3 id="formTitle">Add Tournament</h3>
-<label>Paste Tournament Description (Auto Parser)</label>
-<textarea id="rawDescription" placeholder="Paste WhatsApp tournament details here..."></textarea>
+<h3 id="formTitle">Add Match</h3>
+
+<label>Paste Tournament Description</label>
+<textarea id="rawDescription" placeholder="Paste WhatsApp tournament details"></textarea>
 <button onclick="parseDescription()">Auto Fill Details</button>
 <hr style="border-color:var(--line);margin:18px 0">
 
 <input id="tId" type="hidden">
-<label>Tournament Name</label><input id="tName" placeholder="Tournament Name">
-<label>Organization</label><input id="tOrg" placeholder="Organization">
+
+<label>Tournament Name</label>
+<input id="tName" placeholder="Tournament Name">
+
+<label>Organization</label>
+<input id="tOrg" placeholder="Organization">
+
+<label>Match Format</label>
+<select id="tType">
+<option value="Battle Royale">Battle Royale</option>
+<option value="Clash Squad">Clash Squad</option>
+</select>
 
 <div class="grid">
 <div><label>Date</label><input id="tDate" type="date"></div>
@@ -107,35 +162,80 @@ footer{text-align:center;color:#806b73;padding:25px;font-size:12px}
 <div><label>Room Time</label><input id="tRoomTime" type="time"></div>
 <div><label>Room Start Time</label><input id="tRoomStart" type="time"></div>
 <div><label>Map</label><input id="tMap" placeholder="B/P/K"></div>
-<div><label>Entry Fee (BDT ৳)</label><input id="tEntry" placeholder="Entry Fee"></div>
-<div><label>Prize Pool (BDT ৳)</label><input id="tPrize" placeholder="Prize Pool"></div>
+<div><label>Entry Fee (৳)</label><input id="tEntry" type="number" min="0" placeholder="100"></div>
+<div><label>Prize Pool (৳)</label><input id="tPrize" placeholder="Prize Pool"></div>
 <div><label>Qualification</label><input id="tQualify" placeholder="Top 6 qualify"></div>
 <div><label>Hosted By</label><input id="tHost" placeholder="Hosted By"></div>
 <div><label>Schedule By</label><input id="tScheduleBy" placeholder="Schedule By"></div>
 </div>
 
-<label>Participating Teams</label><textarea id="tTeams" placeholder="Team list"></textarea>
-<label>Other Details</label><textarea id="tOther" placeholder="Additional information"></textarea>
-<button onclick="saveTournament()">Save Tournament</button>
+<label>Participating Teams</label>
+<textarea id="tTeams" placeholder="Team list"></textarea>
+<label>Other Details</label>
+<textarea id="tOther" placeholder="Additional information"></textarea>
+
+<button onclick="saveTournament()">Save Match</button>
 <button class="secondary" onclick="clearForm()">Clear</button>
 </section>
 
 <section id="sales" class="panel hidden">
-<h3>Slot Sales</h3>
+<h3>Slot Sell</h3>
 <div id="adminSales" class="hidden">
-<label>Tournament / Clash Name</label><input id="saleTournament" placeholder="Tournament name">
-<label>Sold By</label><input id="saleBy" placeholder="Squad / Other person">
-<label>Amount (BDT ৳)</label><input id="saleAmount" type="number" min="0" step="0.01" placeholder="Amount">
-<button onclick="addSale()">Record Sale</button>
+<label>Select Tournament / Clash</label>
+<select id="saleTournament"></select>
+
+<label>Sold By</label>
+<input id="saleBy" placeholder="Squad / Person">
+
+<label>Sell Amount (৳)</label>
+<input id="saleAmount" type="number" min="0" step="0.01" placeholder="Sell amount">
+
+<button onclick="addSale()">Record Sell</button>
 </div>
-<div id="salesList">Loading...</div>
+<div id="salesList"></div>
+</section>
+
+<section id="finance" class="panel hidden">
+<h3>FINANCIAL DETAILS</h3>
+<div class="stats">
+<div class="stat"><b class="profit" id="profitTotal">৳0</b><span>TOTAL PROFIT</span></div>
+<div class="stat"><b class="loss" id="lossTotal">৳0</b><span>TOTAL LOSS</span></div>
+<div class="stat"><b id="netTotal">৳0</b><span>NET BALANCE</span></div>
+</div>
+
+<button class="detailBtn" onclick="showTab('profitDetails')">PROFIT DETAILS →</button>
+<button class="detailBtn" onclick="showTab('lossDetails')">LOSS DETAILS →</button>
+<button class="detailBtn" onclick="showTab('sales')">ALL SLOT SELLS →</button>
+<button class="detailBtn" onclick="showTab('history')">ACCOUNTING HISTORY →</button>
+<button class="danger" onclick="closeAccounting()">CLOSE CURRENT ACCOUNTING</button>
+<p class="muted">Closing saves the complete current accounting in History and starts a new balance at ৳0.</p>
+</section>
+
+<section id="profitDetails" class="panel hidden">
+<h3>PROFIT DETAILS</h3>
+<div id="profitList"></div>
+</section>
+
+<section id="lossDetails" class="panel hidden">
+<h3>LOSS DETAILS</h3>
+<div id="lossList"></div>
+</section>
+
+<section id="history" class="panel hidden">
+<h3>ACCOUNTING HISTORY</h3>
+<div id="historyList"></div>
+</section>
+
+<section id="historyDetail" class="panel hidden">
+<h3>OLD ACCOUNT DETAILS</h3>
+<div id="historyDetailContent"></div>
 </section>
 
 <section id="members" class="panel hidden">
 <h3>Squad Members</h3>
-<p class="muted">Members who have signed in will appear here.</p>
 <div id="memberList"></div>
 </section>
+
 </section>
 </main>
 
@@ -144,7 +244,6 @@ footer{text-align:center;color:#806b73;padding:25px;font-size:12px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 
 <script>
 const firebaseConfig = {
@@ -158,11 +257,13 @@ const firebaseConfig = {
 };
 
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(), db=firebase.firestore();
+const auth=firebase.auth(),db=firebase.firestore();
 const ADMIN="rakibhk528@gmail.com";
-let currentUser=null,isAdmin=false,tournaments=[],sales=[];
 const $=id=>document.getElementById(id);
 const val=id=>$(id).value.trim();
+
+let currentUser=null,isAdmin=false,tournaments=[],sales=[],balance=0;
+let historyItems=[];
 
 auth.onAuthStateChanged(async user=>{
  currentUser=user;
@@ -171,272 +272,237 @@ auth.onAuthStateChanged(async user=>{
   $("app").classList.add("hidden");
   return;
  }
-
  isAdmin=(user.email||"").toLowerCase()===ADMIN;
  $("loginBox").classList.add("hidden");
  $("app").classList.remove("hidden");
 
- if(isAdmin){
-  $("userName").textContent="ADMIN";
-  $("userEmail").textContent="Administrator";
- }else{
-  $("userName").textContent=user.displayName||"Squad Member";
-  $("userEmail").textContent="MEMBER";
- }
+ $("userName").textContent=isAdmin?"ADMIN":(user.displayName||"Squad Member");
+ $("userEmail").textContent=isAdmin?"Administrator":"MEMBER";
 
- $("addTab").classList.toggle("hidden",!isAdmin);
- $("membersTab").classList.toggle("hidden",!isAdmin);
- $("adminSales").classList.toggle("hidden",!isAdmin);
+ ["addTab","financeTab","historyTab","membersTab","adminSales"].forEach(id=>{
+  $(id).classList.toggle("hidden",!isAdmin);
+ });
 
  try{
   await db.collection("members").doc(user.uid).set({
-   uid:user.uid,
-   name:user.displayName||"",
-   email:user.email||"",
-   photo:user.photoURL||"",
+   uid:user.uid,name:user.displayName||"",email:user.email||"",
    lastLogin:firebase.firestore.FieldValue.serverTimestamp()
   },{merge:true});
-  await registerPushToken();
  }catch(e){console.error(e)}
 
  loadAll();
 });
 
 async function login(){
- try{
-  await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
- }catch(e){
-  $("loginError").textContent=e.message;
- }
+ try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}
+ catch(e){$("loginError").textContent=e.message}
 }
 function logout(){auth.signOut()}
 
 function showTab(id){
- ["schedule","add","sales","members"].forEach(x=>$(x).classList.add("hidden"));
+ const tabs=["today","schedule","add","sales","finance","profitDetails","lossDetails","history","historyDetail","members"];
+ tabs.forEach(x=>$(x).classList.add("hidden"));
  $(id).classList.remove("hidden");
 }
 
-function dateTime(date,time){
- if(!date)return null;
- const d=new Date(date+"T"+(time||"00:00")+":00");
- return isNaN(d)?null:d;
+function balanceClick(){
+ if(isAdmin)showTab("finance");
+ else alert("Your current squad balance is shown on the home page.");
 }
 
+function money(n){
+ return "৳"+Number(n||0).toFixed(2);
+}
+function number(v){
+ const n=Number(String(v??"").replace(/[^\d.-]/g,""));
+ return Number.isFinite(n)?n:0;
+}
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function todayISO(){
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
 function loadAll(){
  db.collection("tournaments").orderBy("startAt","asc").onSnapshot(s=>{
   tournaments=s.docs.map(d=>({id:d.id,...d.data()}));
   renderTournaments();
+  renderToday();
+  updateSaleOptions();
  },e=>{$("tournamentList").textContent=e.message});
 
- db.collection("sales").orderBy("createdAt","desc").onSnapshot(s=>{
-  sales=s.docs.map(d=>({id:d.id,...d.data()}));
-  renderSales();
- });
+ db.collection("balances").doc("current").onSnapshot(s=>{
+  balance=s.exists?Number(s.data().balance||0):0;
+  renderBalance();
+ },e=>console.error(e));
 
  if(isAdmin){
+  db.collection("sales").orderBy("createdAt","desc").onSnapshot(s=>{
+   sales=s.docs.map(d=>({id:d.id,...d.data()}));
+   renderSales();
+   renderFinance();
+  },e=>{$("salesList").textContent=e.message});
+
+  db.collection("accountingHistory").orderBy("closedAt","desc").onSnapshot(s=>{
+   historyItems=s.docs.map(d=>({id:d.id,...d.data()}));
+   renderHistory();
+  });
+
   db.collection("members").onSnapshot(s=>{
    $("memberList").innerHTML=s.docs.map(d=>{
-    let m=d.data();
-    const memberLabel=(m.email||"").toLowerCase()===ADMIN?"ADMIN":(m.email||"");
-    return `<div class="item"><b>${esc(m.name||"Member")}</b><p>${esc(memberLabel)}</p></div>`;
+    const m=d.data();
+    const email=(m.email||"").toLowerCase()===ADMIN?"ADMIN":m.email||"";
+    return `<div class="item"><b>${esc(m.name||"Member")}</b><p>${esc(email)}</p></div>`;
    }).join("")||"No members yet";
   });
  }
 }
 
-function esc(s){
- return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function renderBalance(){
+ $("homeBalance").textContent=(balance>0?"+":balance<0?"-":"")+money(Math.abs(balance));
+ $("homeBalance").className="big "+(balance>0?"profit":balance<0?"loss":"zero");
+ $("balanceStatus").textContent=balance>0?"PROFIT · VIEW DETAILS →":balance<0?"LOSS · VIEW DETAILS →":"BALANCE · VIEW DETAILS →";
+}
+
+function renderToday(){
+ const today=todayISO();
+ const list=tournaments.filter(t=>t.date===today)
+ .sort((a,b)=>(a.matchTime||"").localeCompare(b.matchTime||""));
+ $("todayCount").textContent=list.length;
+ $("todayList").innerHTML=list.map(t=>`
+ <div class="item">
+ <h4>${esc(t.name||"Tournament")}</h4>
+ <span class="tag">${esc(t.matchType||"Battle Royale")}</span>
+ <p>Organization: ${esc(t.org||"-")}</p>
+ <p>Match Time: ${esc(t.matchTime||"-")}</p>
+ <p>Room Time: ${esc(t.roomTime||"-")} · Room Start: ${esc(t.roomStart||"-")}</p>
+ <p>Map: ${esc(t.map||"-")} · Entry: ${money(t.entry)}</p>
+ </div>`).join("")||'<p class="muted">NO MATCH TODAY</p>';
 }
 
 function renderTournaments(){
  const now=new Date();
  $("totalMatches").textContent=tournaments.length;
  $("upcomingMatches").textContent=tournaments.filter(t=>t.startAt&&t.startAt.toDate()>now).length;
+ $("tournamentList").innerHTML=tournaments.map(t=>`
+ <div class="item">
+ <h4>${esc(t.name||"Tournament")}</h4>
+ <span class="tag">${esc(t.matchType||"Battle Royale")}</span>
+ <p>Organization: ${esc(t.org||"-")}</p>
+ <p>Date: ${esc(t.date||"-")} · Match: ${esc(t.matchTime||"-")}</p>
+ <p>Room Time: ${esc(t.roomTime||"-")} · Room Start: ${esc(t.roomStart||"-")}</p>
+ <p>Map: ${esc(t.map||"-")} · Entry: ${money(t.entry)} · Prize: ${esc(t.prize||"-")}</p>
+ <p>Qualification: ${esc(t.qualify||"-")}</p>
+ <p>Hosted By: ${esc(t.host||"-")} · Schedule By: ${esc(t.scheduleBy||"-")}</p>
+ <p>Teams: ${esc(t.teams||"-")}</p>
+ <p>${esc(t.other||"")}</p>
+ ${isAdmin?`<button onclick="editTournament('${t.id}')">Edit</button><button class="danger" onclick="deleteTournament('${t.id}')">Delete</button>`:""}
+ </div>`).join("")||'<p class="muted">No tournaments added yet.</p>';
+}
 
- $("tournamentList").innerHTML=tournaments.map(t=>{
-  const dt=t.startAt?.toDate();
-  return `<div class="item">
-   <h4>${esc(t.name||"Tournament")}</h4>
-   <p>Organization: ${esc(t.org||"-")}</p>
-   <p>Date: ${dt?dt.toLocaleDateString():(esc(t.date||"-"))} · Match: ${esc(t.matchTime||"-")}</p>
-   <p>Room Time: ${esc(t.roomTime||"-")} · Room Start: ${esc(t.roomStart||"-")}</p>
-   <p>Map: ${esc(t.map||"-")} · Entry: ${esc(t.entry||"-")} · Prize: ${esc(t.prize||"-")}</p>
-   <p>Qualification: ${esc(t.qualify||"-")}</p>
-   <p>Hosted By: ${esc(t.host||"-")} · Schedule By: ${esc(t.scheduleBy||"-")}</p>
-   <p>Teams: ${esc(t.teams||"-")}</p>
-   <p>${esc(t.other||"")}</p>
-   ${isAdmin?`<button onclick="editTournament('${t.id}')">Edit</button><button class="danger" onclick="deleteTournament('${t.id}')">Delete</button>`:""}
-  </div>`;
- }).join("")||'<p class="muted">No tournaments added yet.</p>';
+function updateSaleOptions(){
+ if(!isAdmin)return;
+ $("saleTournament").innerHTML='<option value="">Select tournament</option>'+
+ tournaments.map(t=>`<option value="${t.id}">${esc(t.name)} · ${esc(t.matchType||"Battle Royale")} · Entry ${money(t.entry)}</option>`).join("");
 }
 
 function parseDescription(){
  const raw=val("rawDescription");
- if(!raw){alert("First paste tournament description");return}
-
+ if(!raw)return alert("First paste tournament description");
  const lines=raw.split(/\n/).map(x=>x.trim()).filter(Boolean);
  function find(patterns){
   for(const line of lines)for(const p of patterns){
-   let m=line.match(p);
-   if(m)return (m[1]||"").trim();
-  }
-  return "";
+   const m=line.match(p);if(m)return (m[1]||"").trim();
+  }return "";
  }
- const clean=s=>s.replace(/^[•\-:\s]+/,"").trim();
-
- let name=find([/^\s*(.+?(?:CLASH|CUP|TOURNAMENT|LEAGUE|SCRIM).*)$/i]);
- let org=find([/^(?:ORG|ORGANIZATION)\s*[:\-]\s*(.+)/i]);
- let date=find([/^(?:DATE|MATCH DATE)\s*[:\-]\s*(.+)/i]);
- let matchTime=find([/^(?:MATCH TIME|TIME)\s*[:\-]\s*(.+)/i]);
- let room=find([/^(?:ROOM ID|ROOM TIME)\s*[:\-]\s*(.+)/i]);
- let roomStart=find([/^(?:ROOM ST|ROOM START(?: TIME)?)\s*[:\-]\s*(.+)/i]);
- let map=find([/^(?:MAP)\s*[:\-]\s*(.+)/i]);
- let entry=find([/^(?:ENTRY FEE|ENTRY)\s*[:\-]\s*(.+)/i]);
- let prize=find([/^(?:PRIZE POOL|PRIZE)\s*[:\-]\s*(.+)/i]);
- let qualify=find([/^(?:QUALIFICATION|QUALIFY|TOP)\s*[:\-]?\s*(.+)/i]);
- let host=find([/^(?:HOSTED BY|HOST)\s*[:\-]\s*(.+)/i]);
- let schedule=find([/^(?:SCHEDULE BY|SCHEDULE)\s*[:\-]\s*(.+)/i]);
-
- const set=(id,v)=>{if(v)$(id).value=clean(v)};
- set("tName",name);set("tOrg",org);set("tMap",map);set("tEntry",entry);
- set("tPrize",prize);set("tQualify",qualify);set("tHost",host);
- set("tScheduleBy",schedule);set("tRoomTime",room);
- set("tRoomStart",roomStart);set("tTime",matchTime);
-
+ const set=(id,v)=>{if(v)$(id).value=v.replace(/^[•\-:\s]+/,"").trim()};
+ set("tName",find([/^\s*(.+?(?:CLASH|CUP|TOURNAMENT|LEAGUE|SCRIM).*)$/i]));
+ set("tOrg",find([/^(?:ORG|ORGANIZATION)\s*[:\-]\s*(.+)/i]));
+ set("tTime",find([/^(?:MATCH TIME|TIME)\s*[:\-]\s*(.+)/i]));
+ set("tRoomTime",find([/^(?:ROOM ID|ROOM TIME)\s*[:\-]\s*(.+)/i]));
+ set("tRoomStart",find([/^(?:ROOM ST|ROOM START(?: TIME)?)\s*[:\-]\s*(.+)/i]));
+ set("tMap",find([/^(?:MAP)\s*[:\-]\s*(.+)/i]));
+ set("tEntry",find([/^(?:ENTRY FEE|ENTRY)\s*[:\-]\s*(.+)/i]));
+ set("tPrize",find([/^(?:PRIZE POOL|PRIZE)\s*[:\-]\s*(.+)/i]));
+ set("tQualify",find([/^(?:QUALIFICATION|QUALIFY|TOP)\s*[:\-]?\s*(.+)/i]));
+ set("tHost",find([/^(?:HOSTED BY|HOST)\s*[:\-]\s*(.+)/i]));
+ set("tScheduleBy",find([/^(?:SCHEDULE BY|SCHEDULE)\s*[:\-]\s*(.+)/i]));
+ const date=find([/^(?:DATE|MATCH DATE)\s*[:\-]\s*(.+)/i]);
  if(date){
   let m=date.match(/(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})/);
-  let iso="";
-  if(m){
-   let d=new Date(`${m[2]} ${m[1]}, ${m[3]}`);
-   if(!isNaN(d))iso=d.toISOString().slice(0,10);
-  }else if(/\d{4}-\d{2}-\d{2}/.test(date)){
-   iso=date.match(/\d{4}-\d{2}-\d{2}/)[0];
-  }
-  if(iso)$("tDate").value=iso;
- }
-
- const teamStart=lines.findIndex(x=>/PARTICIPATING TEAMS|TEAMS/i.test(x));
- if(teamStart>=0){
-  let teams=[];
-  for(let i=teamStart+1;i<lines.length;i++){
-   if(/^(HOSTED BY|SCHEDULE BY)/i.test(lines[i]))break;
-   teams.push(lines[i]);
-  }
-  $("tTeams").value=teams.join("\n");
+  if(m){const d=new Date(`${m[2]} ${m[1]}, ${m[3]}`);if(!isNaN(d))$("tDate").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+  else if(/\d{4}-\d{2}-\d{2}/.test(date))$("tDate").value=date.match(/\d{4}-\d{2}-\d{2}/)[0];
  }
  $("tOther").value=raw;
- alert("Parser finished. Please check the fields before saving.");
+ alert("Auto fill finished. Check the fields before saving.");
 }
 
 function clearForm(){
  ["tId","rawDescription","tName","tOrg","tDate","tTime","tRoomTime","tRoomStart","tMap","tEntry","tPrize","tQualify","tHost","tScheduleBy","tTeams","tOther"].forEach(x=>$(x).value="");
- $("formTitle").textContent="Add Tournament";
+ $("tType").value="Battle Royale";
+ $("formTitle").textContent="Add Match";
 }
 
 async function saveTournament(){
  if(!isAdmin)return alert("Admin only");
  const date=val("tDate");
  if(!val("tName")||!date)return alert("Tournament name and date are required");
-
- const start=dateTime(date,val("tTime")||val("tRoomTime")||"00:00");
+ const time=val("tTime")||"00:00";
+ const start=new Date(date+"T"+time+":00");
  const data={
-  name:val("tName"),org:val("tOrg"),date,matchTime:val("tTime"),
-  roomTime:val("tRoomTime"),roomStart:val("tRoomStart"),map:val("tMap"),
-  entry:val("tEntry"),prize:val("tPrize"),qualify:val("tQualify"),
-  host:val("tHost"),scheduleBy:val("tScheduleBy"),teams:val("tTeams"),
-  other:val("tOther"),startAt:firebase.firestore.Timestamp.fromDate(start),
-  reminderSent:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  name:val("tName"),org:val("tOrg"),matchType:val("tType"),
+  date,matchTime:val("tTime"),roomTime:val("tRoomTime"),
+  roomStart:val("tRoomStart"),map:val("tMap"),
+  entry:number(val("tEntry")),prize:val("tPrize"),
+  qualify:val("tQualify"),host:val("tHost"),
+  scheduleBy:val("tScheduleBy"),teams:val("tTeams"),
+  other:val("tOther"),
+  startAt:firebase.firestore.Timestamp.fromDate(start),
+  updatedAt:firebase.firestore.FieldValue.serverTimestamp()
  };
-
  try{
   if(val("tId"))await db.collection("tournaments").doc(val("tId")).update(data);
   else{
    data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
    await db.collection("tournaments").add(data);
   }
-  clearForm();
-  showTab("schedule");
-  alert("Tournament saved");
+  clearForm();showTab("schedule");alert("Match saved");
  }catch(e){alert(e.message)}
 }
 
 function editTournament(id){
- const t=tournaments.find(x=>x.id===id);
- if(!t)return;
+ const t=tournaments.find(x=>x.id===id);if(!t)return;
  $("tId").value=id;
- const fields={tName:"name",tOrg:"org",tDate:"date",tTime:"matchTime",tRoomTime:"roomTime",tRoomStart:"roomStart",tMap:"map",tEntry:"entry",tPrize:"prize",tQualify:"qualify",tHost:"host",tScheduleBy:"scheduleBy",tTeams:"teams",tOther:"other"};
- Object.entries(fields).forEach(([a,b])=>$(a).value=t[b]||"");
- $("formTitle").textContent="Edit Tournament";
- showTab("add");
+ const fields={tName:"name",tOrg:"org",tType:"matchType",tDate:"date",tTime:"matchTime",tRoomTime:"roomTime",tRoomStart:"roomStart",tMap:"map",tEntry:"entry",tPrize:"prize",tQualify:"qualify",tHost:"host",tScheduleBy:"scheduleBy",tTeams:"teams",tOther:"other"};
+ Object.entries(fields).forEach(([a,b])=>$(a).value=t[b]??"");
+ $("formTitle").textContent="Edit Match";showTab("add");
 }
 
 async function deleteTournament(id){
- if(!isAdmin||!confirm("Delete this tournament?"))return;
+ if(!isAdmin||!confirm("Delete this match?"))return;
  await db.collection("tournaments").doc(id).delete();
 }
 
 async function addSale(){
  if(!isAdmin)return;
- let amount=Number(val("saleAmount"));
- if(!val("saleTournament")||!val("saleBy")||!(amount>0))return alert("Fill all sale details");
-
- await db.collection("sales").add({
-  tournament:val("saleTournament"),soldBy:val("saleBy"),amount,
-  createdAt:firebase.firestore.FieldValue.serverTimestamp(),
-  createdBy:currentUser.uid
- });
- ["saleTournament","saleBy","saleAmount"].forEach(x=>$(x).value="");
-}
-
-function renderSales(){
- const total=sales.reduce((a,s)=>a+Number(s.amount||0),0);
- $("totalSales").textContent="৳ "+total.toFixed(2)+" BDT";
-
- $("salesList").innerHTML=sales.map(s=>`<div class="item">
- <b>${esc(s.tournament)}</b>
- <p>Sold by: ${esc(s.soldBy)}</p>
- <p>Amount: ৳ ${Number(s.amount||0).toFixed(2)} BDT</p>
- ${isAdmin?`<button class="danger" onclick="deleteSale('${s.id}')">Delete</button>`:""}
- </div>`).join("")||"No sales recorded";
-}
-
-async function deleteSale(id){
- if(isAdmin&&confirm("Delete this sale?")){
-  await db.collection("sales").doc(id).delete();
- }
-}
-
-async function registerPushToken(){
- if(!("serviceWorker" in navigator)||!("Notification" in window))return;
+ const id=val("saleTournament"),soldBy=val("saleBy"),sell=number(val("saleAmount"));
+ const t=tournaments.find(x=>x.id===id);
+ if(!t||!soldBy||sell<=0)return alert("Select tournament and fill all details");
+ const fee=number(t.entry);
+ const profit=Math.max(sell-fee,0);
+ const loss=Math.max(fee-sell,0);
+ const type=profit>0?"profit":loss>0?"loss":"even";
+ const balanceRef=db.collection("balances").doc("current");
+ const saleRef=db.collection("sales").doc();
  try{
-  const reg=await navigator.serviceWorker.register("./firebase-messaging-sw.js");
-  const VAPID_KEY="PASTE_YOUR_VAPID_PUBLIC_KEY_HERE";
-  if(VAPID_KEY.startsWith("PASTE_"))return;
-
-  const messaging=firebase.messaging();
-  const token=await messaging.getToken({vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});
-  if(token)await db.collection("fcmTokens").add({
-   uid:currentUser.uid,token,
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
- }catch(e){console.log("Push setup:",e.message)}
-}
-
-async function enableNotifications(){
- if(!currentUser)return;
- if(!("Notification" in window))return alert("This browser does not support notifications");
- const permission=await Notification.requestPermission();
- if(permission==="granted"){
-  await registerPushToken();
-  alert("Notification permission enabled.");
- }else{
-  alert("Notification permission was not granted.");
- }
-}
-
-if("serviceWorker" in navigator){
- window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.error));
-}
-</script>
-</body>
-</html>
+  await db.runTransaction(async tx=>{
+   const snap=await tx.get(balanceRef);
+   const old=snap.exists?Number(snap.data().balance||0):0;
+   tx.set(saleRef,{
+    tournamentId:id,tournament:t.name,matchType:t.matchType||"Battle Royale",
+    soldBy,entryFee:fee,sellAmount:sell,profit,loss,type,
+    createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+    createdBy:currentUser.uid
+   });
+   tx.set(balanceRef,{balance:old+profit-loss,updatedAt:fir
