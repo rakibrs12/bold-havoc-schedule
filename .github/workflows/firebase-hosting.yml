@@ -1,4 +1,3 @@
-
 name: Deploy BOLD HAVOC App
 
 on:
@@ -29,4 +28,4 @@ jobs:
         run: firebase deploy --only hosting --project bold-havoc-schedule
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/firebase-key.json
-q
+
