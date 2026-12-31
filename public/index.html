@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#21070d">
 <title>BOLD HAVOC | Squad Schedule</title>
 <link rel="manifest" href="./manifest.json">
+
 <style>
 :root{--bg:#10090c;--panel:#1e1116;--red:#8e1835;--red2:#c52d50;--text:#fff;--muted:#b9aab0;--line:#38232b}
 *{box-sizing:border-box}
@@ -38,20 +39,24 @@ label{font-size:13px;color:#d9bdc6}
 nav{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0}
 nav button{flex:1;min-width:100px}
 #loginBox{text-align:center;padding:35px 15px}
-#loginBox img{width:130px;max-width:45%;border-radius:15px}
+#loginBox img{width:150px;height:150px;max-width:60%;object-fit:contain;border-radius:15px}
 footer{text-align:center;color:#806b73;padding:25px;font-size:12px}
 @media(max-width:550px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}header h2{font-size:16px}}
 </style>
 </head>
+
 <body>
 <header>
-<img src="./bold-havoc-logo.webp" alt="BOLD HAVOC Logo" onerror="this.style.display='none'">
-<div><h2>BOLD HAVOC</h2><small>CHAOS BEGINS HERE · SQUAD SCHEDULE</small></div>
+<img src="/bold-havoc-logo.webp" alt="BOLD HAVOC Logo">
+<div>
+<h2>BOLD HAVOC</h2>
+<small>CHAOS BEGINS HERE · SQUAD SCHEDULE</small>
+</div>
 </header>
 
 <main>
 <section id="loginBox" class="panel">
-<img src="./bold-havoc-logo.webp" alt="BOLD HAVOC">
+<img src="/bold-havoc-logo.webp" alt="BOLD HAVOC Logo">
 <h2>WELCOME TO BOLD HAVOC</h2>
 <p class="muted">Squad Tournament Management</p>
 <button onclick="login()">Continue with Google</button>
@@ -64,10 +69,11 @@ footer{text-align:center;color:#806b73;padding:25px;font-size:12px}
 <div><b id="userName">Member</b><div class="muted" id="userEmail"></div></div>
 <button class="secondary" onclick="logout()">Logout</button>
 </div>
+
 <div class="stats" style="margin-top:15px">
 <div class="stat"><b id="totalMatches">0</b><span>Tournaments</span></div>
 <div class="stat"><b id="upcomingMatches">0</b><span>Upcoming</span></div>
-<div class="stat"><b id="totalSales">RM 0</b><span>Slot Sales</span></div>
+<div class="stat"><b id="totalSales">৳ 0.00</b><span>Slot Sales (BDT)</span></div>
 </div>
 </div>
 
@@ -90,21 +96,24 @@ footer{text-align:center;color:#806b73;padding:25px;font-size:12px}
 <textarea id="rawDescription" placeholder="Paste WhatsApp tournament details here..."></textarea>
 <button onclick="parseDescription()">Auto Fill Details</button>
 <hr style="border-color:var(--line);margin:18px 0">
+
 <input id="tId" type="hidden">
 <label>Tournament Name</label><input id="tName" placeholder="Tournament Name">
 <label>Organization</label><input id="tOrg" placeholder="Organization">
+
 <div class="grid">
 <div><label>Date</label><input id="tDate" type="date"></div>
 <div><label>Match Time</label><input id="tTime" type="time"></div>
 <div><label>Room Time</label><input id="tRoomTime" type="time"></div>
 <div><label>Room Start Time</label><input id="tRoomStart" type="time"></div>
 <div><label>Map</label><input id="tMap" placeholder="B/P/K"></div>
-<div><label>Entry Fee</label><input id="tEntry" placeholder="Entry Fee"></div>
-<div><label>Prize Pool</label><input id="tPrize" placeholder="Prize Pool"></div>
+<div><label>Entry Fee (BDT ৳)</label><input id="tEntry" placeholder="Entry Fee"></div>
+<div><label>Prize Pool (BDT ৳)</label><input id="tPrize" placeholder="Prize Pool"></div>
 <div><label>Qualification</label><input id="tQualify" placeholder="Top 6 qualify"></div>
 <div><label>Hosted By</label><input id="tHost" placeholder="Hosted By"></div>
 <div><label>Schedule By</label><input id="tScheduleBy" placeholder="Schedule By"></div>
 </div>
+
 <label>Participating Teams</label><textarea id="tTeams" placeholder="Team list"></textarea>
 <label>Other Details</label><textarea id="tOther" placeholder="Additional information"></textarea>
 <button onclick="saveTournament()">Save Tournament</button>
@@ -116,7 +125,7 @@ footer{text-align:center;color:#806b73;padding:25px;font-size:12px}
 <div id="adminSales" class="hidden">
 <label>Tournament / Clash Name</label><input id="saleTournament" placeholder="Tournament name">
 <label>Sold By</label><input id="saleBy" placeholder="Squad / Other person">
-<label>Amount (RM)</label><input id="saleAmount" type="number" min="0" step="0.01" placeholder="Amount">
+<label>Amount (BDT ৳)</label><input id="saleAmount" type="number" min="0" step="0.01" placeholder="Amount">
 <button onclick="addSale()">Record Sale</button>
 </div>
 <div id="salesList">Loading...</div>
@@ -129,12 +138,14 @@ footer{text-align:center;color:#806b73;padding:25px;font-size:12px}
 </section>
 </section>
 </main>
+
 <footer>BOLD HAVOC ESPORTS · CHAOS BEGINS HERE</footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+
 <script>
 const firebaseConfig = {
  apiKey:"AIzaSyCw70Z3_K6f3Ny4Zs6XSmxo3uP7elOxvBY",
@@ -145,6 +156,7 @@ const firebaseConfig = {
  appId:"1:628122828108:web:74075737d1330d8b76e3e9",
  measurementId:"G-50HBVC7F34"
 };
+
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.firestore();
 const ADMIN="rakibhk528@gmail.com";
@@ -154,57 +166,93 @@ const val=id=>$(id).value.trim();
 
 auth.onAuthStateChanged(async user=>{
  currentUser=user;
- if(!user){$("loginBox").classList.remove("hidden");$("app").classList.add("hidden");return}
+ if(!user){
+  $("loginBox").classList.remove("hidden");
+  $("app").classList.add("hidden");
+  return;
+ }
+
  isAdmin=(user.email||"").toLowerCase()===ADMIN;
- $("loginBox").classList.add("hidden");$("app").classList.remove("hidden");
- $("userName").textContent=user.displayName||"Squad Member";
- $("userEmail").textContent=user.email+(isAdmin?" · ADMIN":" · MEMBER");
+ $("loginBox").classList.add("hidden");
+ $("app").classList.remove("hidden");
+
+ if(isAdmin){
+  $("userName").textContent="ADMIN";
+  $("userEmail").textContent="Administrator";
+ }else{
+  $("userName").textContent=user.displayName||"Squad Member";
+  $("userEmail").textContent="MEMBER";
+ }
+
  $("addTab").classList.toggle("hidden",!isAdmin);
  $("membersTab").classList.toggle("hidden",!isAdmin);
  $("adminSales").classList.toggle("hidden",!isAdmin);
+
  try{
   await db.collection("members").doc(user.uid).set({
-   uid:user.uid,name:user.displayName||"",email:user.email||"",
-   photo:user.photoURL||"",lastLogin:firebase.firestore.FieldValue.serverTimestamp()
+   uid:user.uid,
+   name:user.displayName||"",
+   email:user.email||"",
+   photo:user.photoURL||"",
+   lastLogin:firebase.firestore.FieldValue.serverTimestamp()
   },{merge:true});
   await registerPushToken();
  }catch(e){console.error(e)}
+
  loadAll();
 });
+
 async function login(){
- try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}
- catch(e){$("loginError").textContent=e.message}
+ try{
+  await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+ }catch(e){
+  $("loginError").textContent=e.message;
+ }
 }
 function logout(){auth.signOut()}
+
 function showTab(id){
  ["schedule","add","sales","members"].forEach(x=>$(x).classList.add("hidden"));
  $(id).classList.remove("hidden");
 }
+
 function dateTime(date,time){
  if(!date)return null;
  const d=new Date(date+"T"+(time||"00:00")+":00");
  return isNaN(d)?null:d;
 }
+
 function loadAll(){
  db.collection("tournaments").orderBy("startAt","asc").onSnapshot(s=>{
-  tournaments=s.docs.map(d=>({id:d.id,...d.data()}));renderTournaments();
+  tournaments=s.docs.map(d=>({id:d.id,...d.data()}));
+  renderTournaments();
  },e=>{$("tournamentList").textContent=e.message});
+
  db.collection("sales").orderBy("createdAt","desc").onSnapshot(s=>{
-  sales=s.docs.map(d=>({id:d.id,...d.data()}));renderSales();
+  sales=s.docs.map(d=>({id:d.id,...d.data()}));
+  renderSales();
  });
+
  if(isAdmin){
   db.collection("members").onSnapshot(s=>{
    $("memberList").innerHTML=s.docs.map(d=>{
-    let m=d.data();return `<div class="item"><b>${esc(m.name||"Member")}</b><p>${esc(m.email||"")}</p></div>`;
+    let m=d.data();
+    const memberLabel=(m.email||"").toLowerCase()===ADMIN?"ADMIN":(m.email||"");
+    return `<div class="item"><b>${esc(m.name||"Member")}</b><p>${esc(memberLabel)}</p></div>`;
    }).join("")||"No members yet";
   });
  }
 }
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
 function renderTournaments(){
  const now=new Date();
  $("totalMatches").textContent=tournaments.length;
  $("upcomingMatches").textContent=tournaments.filter(t=>t.startAt&&t.startAt.toDate()>now).length;
+
  $("tournamentList").innerHTML=tournaments.map(t=>{
   const dt=t.startAt?.toDate();
   return `<div class="item">
@@ -215,20 +263,27 @@ function renderTournaments(){
    <p>Map: ${esc(t.map||"-")} · Entry: ${esc(t.entry||"-")} · Prize: ${esc(t.prize||"-")}</p>
    <p>Qualification: ${esc(t.qualify||"-")}</p>
    <p>Hosted By: ${esc(t.host||"-")} · Schedule By: ${esc(t.scheduleBy||"-")}</p>
-   <p>Teams: ${esc(t.teams||"-")}</p><p>${esc(t.other||"")}</p>
+   <p>Teams: ${esc(t.teams||"-")}</p>
+   <p>${esc(t.other||"")}</p>
    ${isAdmin?`<button onclick="editTournament('${t.id}')">Edit</button><button class="danger" onclick="deleteTournament('${t.id}')">Delete</button>`:""}
   </div>`;
  }).join("")||'<p class="muted">No tournaments added yet.</p>';
 }
+
 function parseDescription(){
  const raw=val("rawDescription");
  if(!raw){alert("First paste tournament description");return}
+
  const lines=raw.split(/\n/).map(x=>x.trim()).filter(Boolean);
  function find(patterns){
-  for(const line of lines)for(const p of patterns){let m=line.match(p);if(m)return (m[1]||"").trim()}
+  for(const line of lines)for(const p of patterns){
+   let m=line.match(p);
+   if(m)return (m[1]||"").trim();
+  }
   return "";
  }
  const clean=s=>s.replace(/^[•\-:\s]+/,"").trim();
+
  let name=find([/^\s*(.+?(?:CLASH|CUP|TOURNAMENT|LEAGUE|SCRIM).*)$/i]);
  let org=find([/^(?:ORG|ORGANIZATION)\s*[:\-]\s*(.+)/i]);
  let date=find([/^(?:DATE|MATCH DATE)\s*[:\-]\s*(.+)/i]);
@@ -241,35 +296,48 @@ function parseDescription(){
  let qualify=find([/^(?:QUALIFICATION|QUALIFY|TOP)\s*[:\-]?\s*(.+)/i]);
  let host=find([/^(?:HOSTED BY|HOST)\s*[:\-]\s*(.+)/i]);
  let schedule=find([/^(?:SCHEDULE BY|SCHEDULE)\s*[:\-]\s*(.+)/i]);
+
  const set=(id,v)=>{if(v)$(id).value=clean(v)};
  set("tName",name);set("tOrg",org);set("tMap",map);set("tEntry",entry);
- set("tPrize",prize);set("tQualify",qualify);set("tHost",host);set("tScheduleBy",schedule);
- set("tRoomTime",room);set("tRoomStart",roomStart);set("tTime",matchTime);
+ set("tPrize",prize);set("tQualify",qualify);set("tHost",host);
+ set("tScheduleBy",schedule);set("tRoomTime",room);
+ set("tRoomStart",roomStart);set("tTime",matchTime);
+
  if(date){
   let m=date.match(/(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})/);
   let iso="";
-  if(m){let d=new Date(`${m[2]} ${m[1]}, ${m[3]}`);if(!isNaN(d))iso=d.toISOString().slice(0,10)}
-  else if(/\d{4}-\d{2}-\d{2}/.test(date))iso=date.match(/\d{4}-\d{2}-\d{2}/)[0];
+  if(m){
+   let d=new Date(`${m[2]} ${m[1]}, ${m[3]}`);
+   if(!isNaN(d))iso=d.toISOString().slice(0,10);
+  }else if(/\d{4}-\d{2}-\d{2}/.test(date)){
+   iso=date.match(/\d{4}-\d{2}-\d{2}/)[0];
+  }
   if(iso)$("tDate").value=iso;
  }
+
  const teamStart=lines.findIndex(x=>/PARTICIPATING TEAMS|TEAMS/i.test(x));
  if(teamStart>=0){
-  let teams=[];for(let i=teamStart+1;i<lines.length;i++){
+  let teams=[];
+  for(let i=teamStart+1;i<lines.length;i++){
    if(/^(HOSTED BY|SCHEDULE BY)/i.test(lines[i]))break;
    teams.push(lines[i]);
-  }$("tTeams").value=teams.join("\n");
+  }
+  $("tTeams").value=teams.join("\n");
  }
  $("tOther").value=raw;
  alert("Parser finished. Please check the fields before saving.");
 }
+
 function clearForm(){
  ["tId","rawDescription","tName","tOrg","tDate","tTime","tRoomTime","tRoomStart","tMap","tEntry","tPrize","tQualify","tHost","tScheduleBy","tTeams","tOther"].forEach(x=>$(x).value="");
  $("formTitle").textContent="Add Tournament";
 }
+
 async function saveTournament(){
  if(!isAdmin)return alert("Admin only");
  const date=val("tDate");
  if(!val("tName")||!date)return alert("Tournament name and date are required");
+
  const start=dateTime(date,val("tTime")||val("tRoomTime")||"00:00");
  const data={
   name:val("tName"),org:val("tOrg"),date,matchTime:val("tTime"),
@@ -279,27 +347,39 @@ async function saveTournament(){
   other:val("tOther"),startAt:firebase.firestore.Timestamp.fromDate(start),
   reminderSent:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()
  };
+
  try{
   if(val("tId"))await db.collection("tournaments").doc(val("tId")).update(data);
-  else{data.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection("tournaments").add(data)}
-  clearForm();showTab("schedule");alert("Tournament saved");
+  else{
+   data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+   await db.collection("tournaments").add(data);
+  }
+  clearForm();
+  showTab("schedule");
+  alert("Tournament saved");
  }catch(e){alert(e.message)}
 }
+
 function editTournament(id){
- const t=tournaments.find(x=>x.id===id);if(!t)return;
+ const t=tournaments.find(x=>x.id===id);
+ if(!t)return;
  $("tId").value=id;
  const fields={tName:"name",tOrg:"org",tDate:"date",tTime:"matchTime",tRoomTime:"roomTime",tRoomStart:"roomStart",tMap:"map",tEntry:"entry",tPrize:"prize",tQualify:"qualify",tHost:"host",tScheduleBy:"scheduleBy",tTeams:"teams",tOther:"other"};
  Object.entries(fields).forEach(([a,b])=>$(a).value=t[b]||"");
- $("formTitle").textContent="Edit Tournament";showTab("add");
+ $("formTitle").textContent="Edit Tournament";
+ showTab("add");
 }
+
 async function deleteTournament(id){
  if(!isAdmin||!confirm("Delete this tournament?"))return;
  await db.collection("tournaments").doc(id).delete();
 }
+
 async function addSale(){
  if(!isAdmin)return;
  let amount=Number(val("saleAmount"));
  if(!val("saleTournament")||!val("saleBy")||!(amount>0))return alert("Fill all sale details");
+
  await db.collection("sales").add({
   tournament:val("saleTournament"),soldBy:val("saleBy"),amount,
   createdAt:firebase.firestore.FieldValue.serverTimestamp(),
@@ -307,40 +387,56 @@ async function addSale(){
  });
  ["saleTournament","saleBy","saleAmount"].forEach(x=>$(x).value="");
 }
+
 function renderSales(){
  const total=sales.reduce((a,s)=>a+Number(s.amount||0),0);
- $("totalSales").textContent="RM "+total.toFixed(2);
+ $("totalSales").textContent="৳ "+total.toFixed(2)+" BDT";
+
  $("salesList").innerHTML=sales.map(s=>`<div class="item">
- <b>${esc(s.tournament)}</b><p>Sold by: ${esc(s.soldBy)}</p>
- <p>Amount: RM ${Number(s.amount||0).toFixed(2)}</p>
+ <b>${esc(s.tournament)}</b>
+ <p>Sold by: ${esc(s.soldBy)}</p>
+ <p>Amount: ৳ ${Number(s.amount||0).toFixed(2)} BDT</p>
  ${isAdmin?`<button class="danger" onclick="deleteSale('${s.id}')">Delete</button>`:""}
  </div>`).join("")||"No sales recorded";
 }
+
 async function deleteSale(id){
- if(isAdmin&&confirm("Delete this sale?"))await db.collection("sales").doc(id).delete();
+ if(isAdmin&&confirm("Delete this sale?")){
+  await db.collection("sales").doc(id).delete();
+ }
 }
+
 async function registerPushToken(){
  if(!("serviceWorker" in navigator)||!("Notification" in window))return;
  try{
   const reg=await navigator.serviceWorker.register("./firebase-messaging-sw.js");
-  // Add your Firebase Web Push certificate VAPID public key below.
   const VAPID_KEY="PASTE_YOUR_VAPID_PUBLIC_KEY_HERE";
   if(VAPID_KEY.startsWith("PASTE_"))return;
+
   const messaging=firebase.messaging();
   const token=await messaging.getToken({vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});
   if(token)await db.collection("fcmTokens").add({
-   uid:currentUser.uid,token,createdAt:firebase.firestore.FieldValue.serverTimestamp()
+   uid:currentUser.uid,token,
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
   });
  }catch(e){console.log("Push setup:",e.message)}
 }
+
 async function enableNotifications(){
  if(!currentUser)return;
  if(!("Notification" in window))return alert("This browser does not support notifications");
  const permission=await Notification.requestPermission();
- if(permission==="granted"){await registerPushToken();alert("Notification permission enabled.")}
- else alert("Notification permission was not granted.");
+ if(permission==="granted"){
+  await registerPushToken();
+  alert("Notification permission enabled.");
+ }else{
+  alert("Notification permission was not granted.");
+ }
 }
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.error));
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.error));
+}
 </script>
 </body>
 </html>
