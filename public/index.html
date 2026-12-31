@@ -294,8 +294,14 @@ auth.onAuthStateChanged(async user=>{
 });
 
 async function login(){
- try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}
- catch(e){$("loginError").textContent=e.message}
+  try{
+    $("loginError").textContent="Opening Google Login...";
+    await auth.signInWithRedirect(
+      new firebase.auth.GoogleAuthProvider()
+    );
+  }catch(e){
+    $("loginError").textContent=e.message;
+  }
 }
 function logout(){auth.signOut()}
 
