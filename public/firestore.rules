@@ -1,44 +1,44 @@
+const {onSchedule}=require("firebase-functions/v2/scheduler");
+const admin=require("firebase-admin");
 
+admin.initializeApp();
+const db=admin.firestore();
 
-rules_version = '2';
+exports.sendTournamentReminders=onSchedule(
+ {schedule:"every 1 minutes",timeZone:"Asia/Kuala_Lumpur"},
+ async ()=>{
+  const now=Date.now();
+  const start=admin.firestore.Timestamp.fromMillis(now);
+  const end=admin.firestore.Timestamp.fromMillis(now+10*60*1000);
 
-service cloud.firestore {
-  match /databases/{database}/documents {
+  const snap=await db.collection("tournaments")
+   .where("reminderSent","==",false)
+   .where("startAt",">",start)
+   .where("startAt","<=",end)
+   .get();
 
-    function signedIn() {
-      return request.auth != null;
+  if(snap.empty)return;
+
+  const tokenSnap=await db.collection("fcmTokens").get();
+  const tokens=[...new Set(tokenSnap.docs.map(d=>d.data().token).filter(Boolean))];
+
+  for(const doc of snap.docs){
+   const t=doc.data();
+   if(tokens.length){
+    const chunks=[];
+    for(let i=0;i<tokens.length;i+=500)chunks.push(tokens.slice(i,i+500));
+    for(const chunk of chunks){
+     await admin.messaging().sendEachForMulticast({
+      tokens:chunk,
+      notification:{
+       title:"BOLD HAVOC Tournament Reminder",
+       body:(t.name||"Tournament")+" starts in about 10 minutes."
+      },
+      data:{tournamentId:doc.id}
+     });
     }
-
-    function isAdmin() {
-      return signedIn() &&
-        request.auth.token.email == "rakibhk528@gmail.com";
-    }
-
-    match /members/{uid} {
-      allow read: if signedIn() &&
-        (isAdmin() || request.auth.uid == uid);
-
-      allow create, update: if signedIn() &&
-        request.auth.uid == uid;
-
-      allow delete: if isAdmin();
-    }
-
-    match /tournaments/{id} {
-      allow read: if signedIn();
-      allow create, update, delete: if isAdmin();
-    }
-
-    match /sales/{id} {
-      allow read: if signedIn();
-      allow create, update, delete: if isAdmin();
-    }
-
-    match /fcmTokens/{id} {
-      allow create: if signedIn() &&
-        request.resource.data.uid == request.auth.uid;
-
-      allow read, update, delete: if isAdmin();
-    }
+   }
+   await doc.ref.update({reminderSent:true});
   }
-}
+ });
+
