@@ -414,13 +414,102 @@ function updateSaleOptions(){
 }
 
 function parseDescription(){
- const raw=val("rawDescription");
- if(!raw)return alert("First paste tournament description");
- const lines=raw.split(/\n/).map(x=>x.trim()).filter(Boolean);
- function find(patterns){
-  for(const line of lines)for(const p of patterns){
-   const m=line.match(p);if(m)return (m[1]||"").trim();
-  }return "";
+  const raw=val("rawDescription");
+  if(!raw)return alert("First paste tournament description");
+
+  const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+
+  const set=(id,v)=>{
+    if(v!==undefined&&v!==null&&v!=="")$(id).value=v;
+  };
+
+  // Header: EXC || PS || R-2 || G-A
+  const header=lines.find(x=>x.includes("||"));
+  let round="",group="";
+
+  if(header){
+    const parts=header.split("||").map(x=>x.trim());
+    set("tOrg",parts[0]||"");
+    set("tName",parts[1]||"");
+
+    const r=(parts[2]||"").match(/R\s*-\s*(\d+)/i);
+    const g=(parts[3]||"").match(/G\s*-\s*([A-Z0-9]+)/i);
+
+    if(r)round="Round "+r[1];
+    if(g)group="Group "+(g[1].toUpperCase()==="A"?"1":g[1]);
+  }
+
+  function find(pattern){
+    for(const line of lines){
+      const m=line.match(pattern);
+      if(m)return m[1].trim();
+    }
+    return "";
+  }
+
+  // Date
+  const date=find(/^(?:DATE|MATCH DATE)\s*[:\-]\s*(.+)$/i);
+  if(date){
+    const m=date.match(/(\d{1,2})\s+([A-Za-z]+),?\s+(\d{4})/);
+    if(m){
+      const d=new Date(`${m[2]} ${m[1]}, ${m[3]}`);
+      if(!isNaN(d)){
+        set("tDate",
+          d.getFullYear()+"-"+
+          String(d.getMonth()+1).padStart(2,"0")+"-"+
+          String(d.getDate()).padStart(2,"0")
+        );
+      }
+    }else{
+      const iso=date.match(/\d{4}-\d{2}-\d{2}/);
+      if(iso)set("tDate",iso[0]);
+    }
+  }
+
+  // Match Time: 11.00 PM -> 23:00
+  const time=find(/^(?:MATCH TIME|TIME)\s*[:\-]\s*(.+)$/i);
+  if(time){
+    const m=time.match(/(\d{1,2})[.:](\d{2})\s*(AM|PM)?/i);
+    if(m){
+      let h=Number(m[1]);
+      const min=m[2];
+      const ap=(m[3]||"").toUpperCase();
+      if(ap==="PM"&&h<12)h+=12;
+      if(ap==="AM"&&h===12)h=0;
+      set("tTime",String(h).padStart(2,"0")+":"+min);
+    }
+  }
+
+  // Other known fields
+  set("tRoomTime",find(/^(?:ROOM ID|ROOM TIME)\s*[:\-]\s*(.+)$/i));
+  set("tRoomStart",find(/^(?:ROOM ST|ROOM START(?: TIME)?)\s*[:\-]\s*(.+)$/i));
+  set("tMap",find(/^MAP\s*[:\-]\s*(.+)$/i));
+  set("tEntry",find(/^(?:ENTRY FEE|ENTRY)\s*[:\-]\s*(.+)$/i));
+  set("tPrize",find(/^(?:PRIZE POOL|PRIZE)\s*[:\-]\s*(.+)$/i));
+  set("tQualify",find(/^(?:QUALIFICATION|QUALIFY)\s*[:\-]\s*(.+)$/i));
+  set("tHost",find(/^(?:HOSTED BY|HOST)\s*[:\-]\s*(.+)$/i));
+  set("tScheduleBy",find(/^(?:SCHEDULE BY|SCHEDULE)\s*[:\-]\s*(.+)$/i));
+
+  // Team List
+  const start=lines.findIndex(x=>/^TEAM LIST\b/i.test(x));
+  if(start>=0){
+    const teams=[];
+    for(let i=start+1;i<lines.length;i++){
+      const line=lines[i];
+      if(/^(?:ORG BY|ORGANIZED BY|SCHEDULE BY)\s*:/i.test(line))break;
+      const m=line.match(/^\s*\d+\s*[\.\)]\s*(.+)$/);
+      if(m)teams.push(m[1].trim());
+    }
+    if(teams.length)set("tTeams",teams.join("\n"));
+  }
+
+  // Keep Round and Group information
+  $("tOther").value=
+    [round,group].filter(Boolean).join(" · ")+
+    "\n\n"+raw;
+
+  alert("Auto Fill finished. Please check the fields.");
+}return "";
  }
  const set=(id,v)=>{if(v)$(id).value=v.replace(/^[•\-:\s]+/,"").trim()};
  set("tName",find([/^\s*(.+?(?:CLASH|CUP|TOURNAMENT|LEAGUE|SCRIM).*)$/i]));
