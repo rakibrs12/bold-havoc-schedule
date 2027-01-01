@@ -295,11 +295,11 @@ auth.onAuthStateChanged(async user=>{
 
 async function login(){
   try{
-    $("loginError").textContent="Opening Google Login...";
-    await auth.signInWithRedirect(
-      new firebase.auth.GoogleAuthProvider()
-    );
+    $("loginError").textContent="Connecting to Google...";
+    const provider = new firebase.auth.GoogleAuthProvider();
+    await auth.signInWithPopup(provider);
   }catch(e){
+    console.error("Login Error:",e);
     $("loginError").textContent=e.message;
   }
 }
