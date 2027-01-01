@@ -491,24 +491,197 @@ async function deleteTournament(id){
 }
 
 async function addSale(){
- if(!isAdmin)return;
- const id=val("saleTournament"),soldBy=val("saleBy"),sell=number(val("saleAmount"));
- const t=tournaments.find(x=>x.id===id);
- if(!t||!soldBy||sell<=0)return alert("Select tournament and fill all details");
- const fee=number(t.entry);
- const profit=Math.max(sell-fee,0);
- const loss=Math.max(fee-sell,0);
- const type=profit>0?"profit":loss>0?"loss":"even";
- const balanceRef=db.collection("balances").doc("current");
- const saleRef=db.collection("sales").doc();
- try{
-  await db.runTransaction(async tx=>{
-   const snap=await tx.get(balanceRef);
-   const old=snap.exists?Number(snap.data().balance||0):0;
-   tx.set(saleRef,{
-    tournamentId:id,tournament:t.name,matchType:t.matchType||"Battle Royale",
-    soldBy,entryFee:fee,sellAmount:sell,profit,loss,type,
-    createdAt:firebase.firestore.FieldValue.serverTimestamp(),
-    createdBy:currentUser.uid
-   });
-   tx.set(balanceRef,{balance:old+profit-loss,updatedAt:fir
+  if(!isAdmin)return;
+  const id=val("saleTournament");
+  const soldBy=val("saleBy");
+  const sell=number(val("saleAmount"));
+  const t=tournaments.find(x=>x.id===id);
+
+  if(!t||!soldBy||sell<=0)
+    return alert("Select tournament and fill all details");
+
+  const fee=number(t.entry);
+  const profit=Math.max(sell-fee,0);
+  const loss=Math.max(fee-sell,0);
+  const type=profit>0?"profit":loss>0?"loss":"even";
+
+  const balanceRef=db.collection("balances").doc("current");
+  const saleRef=db.collection("sales").doc();
+
+  try{
+    await db.runTransaction(async tx=>{
+      const snap=await tx.get(balanceRef);
+      const old=snap.exists?Number(snap.data().balance||0):0;
+
+      tx.set(saleRef,{
+        tournamentId:id,
+        tournament:t.name,
+        matchType:t.matchType||"Battle Royale",
+        soldBy,entryFee:fee,sellAmount:sell,
+        profit,loss,type,
+        createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+        createdBy:currentUser.uid
+      });
+
+      tx.set(balanceRef,{
+        balance:old+profit-loss,
+        updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+      },{merge:true});
+    });
+
+    $("saleBy").value="";
+    $("saleAmount").value="";
+    alert("Sale recorded successfully");
+  }catch(e){
+    alert(e.message);
+  }
+}
+
+async function deleteSale(id){
+  if(!isAdmin||!confirm("Delete this sale?"))return;
+
+  const saleRef=db.collection("sales").doc(id);
+  const balanceRef=db.collection("balances").doc("current");
+
+  try{
+    await db.runTransaction(async tx=>{
+      const s=await tx.get(saleRef);
+      const b=await tx.get(balanceRef);
+      if(!s.exists)return;
+
+      const d=s.data();
+      const old=b.exists?Number(b.data().balance||0):0;
+
+      tx.delete(saleRef);
+      tx.set(balanceRef,{
+        balance:old-number(d.profit)+number(d.loss),
+        updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+      },{merge:true});
+    });
+  }catch(e){alert(e.message)}
+}
+
+function renderSales(){
+  const total=sales.reduce((a,s)=>a+number(s.sellAmount),0);
+  $("totalSales").textContent=money(total);
+
+  if(!isAdmin){
+    $("salesList").textContent="Admin only";
+    return;
+  }
+
+  $("salesList").innerHTML=sales.map(s=>`
+    <div class="item">
+      <h4>${esc(s.tournament||"Tournament")}</h4>
+      <p>Format: ${esc(s.matchType||"-")}</p>
+      <p>Sold By: ${esc(s.soldBy||"-")}</p>
+      <p>Entry: ${money(s.entryFee)} · Sell: ${money(s.sellAmount)}</p>
+      <p>Profit: ${money(s.profit)} · Loss: ${money(s.loss)}</p>
+      <button class="danger" onclick="deleteSale('${s.id}')">Delete</button>
+    </div>
+  `).join("")||'<p class="muted">No sales recorded.</p>';
+}
+
+function renderFinance(){
+  const profit=sales.reduce((a,s)=>a+number(s.profit),0);
+  const loss=sales.reduce((a,s)=>a+number(s.loss),0);
+
+  $("profitTotal").textContent=money(profit);
+  $("lossTotal").textContent=money(loss);
+  $("netTotal").textContent=money(profit-loss);
+
+  $("profitList").innerHTML=sales.filter(s=>number(s.profit)>0).map(s=>`
+    <div class="item">
+      <h4>${esc(s.tournament||"Tournament")}</h4>
+      <p>Sold By: ${esc(s.soldBy||"-")}</p>
+      <p>Profit: ${money(s.profit)}</p>
+    </div>
+  `).join("")||'<p class="muted">No profit records.</p>';
+
+  $("lossList").innerHTML=sales.filter(s=>number(s.loss)>0).map(s=>`
+    <div class="item">
+      <h4>${esc(s.tournament||"Tournament")}</h4>
+      <p>Sold By: ${esc(s.soldBy||"-")}</p>
+      <p>Loss: ${money(s.loss)}</p>
+    </div>
+  `).join("")||'<p class="muted">No loss records.</p>';
+}
+
+async function closeAccounting(){
+  if(!isAdmin)return;
+
+  if(!confirm("Save current accounting to history and reset balance?"))
+    return;
+
+  if(sales.length>498)
+    return alert("Too many sales for one closing. Contact support.");
+
+  const profit=sales.reduce((a,s)=>a+number(s.profit),0);
+  const loss=sales.reduce((a,s)=>a+number(s.loss),0);
+  const historyRef=db.collection("accountingHistory").doc();
+  const balanceRef=db.collection("balances").doc("current");
+  const batch=db.batch();
+
+  batch.set(historyRef,{
+    totalProfit:profit,
+    totalLoss:loss,
+    netBalance:profit-loss,
+    sales:sales,
+    closedAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+
+  sales.forEach(s=>{
+    batch.delete(db.collection("sales").doc(s.id));
+  });
+
+  batch.set(balanceRef,{
+    balance:0,
+    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  },{merge:true});
+
+  try{
+    await batch.commit();
+    alert("Accounting closed. New balance is ৳0.");
+  }catch(e){
+    alert(e.message);
+  }
+}
+
+function renderHistory(){
+  $("historyList").innerHTML=historyItems.map(h=>`
+    <div class="item">
+      <h4>Accounting Record</h4>
+      <p>Profit: ${money(h.totalProfit)}</p>
+      <p>Loss: ${money(h.totalLoss)}</p>
+      <p>Net Balance: ${money(h.netBalance)}</p>
+      <button onclick="showHistoryDetail('${h.id}')">View Details</button>
+    </div>
+  `).join("")||'<p class="muted">No accounting history.</p>';
+}
+
+function showHistoryDetail(id){
+  const h=historyItems.find(x=>x.id===id);
+  if(!h)return;
+
+  const oldSales=h.sales||[];
+
+  $("historyDetailContent").innerHTML=`
+    <p>Total Profit: ${money(h.totalProfit)}</p>
+    <p>Total Loss: ${money(h.totalLoss)}</p>
+    <p>Net Balance: ${money(h.netBalance)}</p>
+    ${oldSales.map(s=>`
+      <div class="item">
+        <h4>${esc(s.tournament||"Tournament")}</h4>
+        <p>Sold By: ${esc(s.soldBy||"-")}</p>
+        <p>Sell: ${money(s.sellAmount)}</p>
+        <p>Profit: ${money(s.profit)} · Loss: ${money(s.loss)}</p>
+      </div>
+    `).join("")}
+  `;
+
+  showTab("historyDetail");
+}
+
+</script>
+</body>
+</html>
