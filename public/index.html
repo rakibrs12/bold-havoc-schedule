@@ -293,16 +293,18 @@ auth.onAuthStateChanged(async user=>{
  loadAll();
 });
 
+
 async function login(){
   try{
-    $("loginError").textContent="Connecting to Google...";
-    const provider = new firebase.auth.GoogleAuthProvider();
-    await auth.signInWithPopup(provider);
+    $("loginError").textContent="Opening Google Login...";
+    await auth.signInWithRedirect(
+      new firebase.auth.GoogleAuthProvider()
+    );
   }catch(e){
-    console.error("Login Error:",e);
     $("loginError").textContent=e.message;
   }
 }
+ 
 function logout(){auth.signOut()}
 
 function showTab(id){
